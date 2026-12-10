@@ -24,7 +24,7 @@ export function WithdrawPage() {
 
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold text-ink">{t("dashboard.withdraw.title")}</h1>
+      <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.025em] text-ink sm:text-[28px]">{t("dashboard.withdraw.title")}</h1>
       <p className="mt-1 text-muted">
         {t("dashboard.withdraw.subtitle")}
       </p>
@@ -135,7 +135,7 @@ export function WithdrawPage() {
               </dl>
 
               {preview.insufficientBalance && (
-                <p className="flex items-center gap-1.5 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                <p className="flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
                   <AlertCircle size={13} />
                   {preview.wallet
                     ? t("dashboard.mobileMoneyForm.insufficientBalanceWarning")
@@ -148,7 +148,7 @@ export function WithdrawPage() {
           )}
 
           {payout.isError && (
-            <p className="mt-4 flex items-center gap-1.5 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+            <p className="mt-4 flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
               <AlertCircle size={13} />
               {mobileMoneyErrorMessage(payout.error, t)}
             </p>
@@ -159,7 +159,7 @@ export function WithdrawPage() {
             form={WITHDRAW_FORM_ID}
             disabled={payout.isPending || payout.isSuccess || !preview?.canSubmit}
             aria-busy={payout.isPending || undefined}
-            className="group mt-6 flex w-full items-center justify-center gap-2 rounded bg-accent px-6 py-3.5 font-semibold text-white shadow-soft transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
+            className="group mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-white shadow-soft transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
           >
             {payout.isPending ? (
               <ButtonSpinner label={t("dashboard.withdraw.submitting")} />

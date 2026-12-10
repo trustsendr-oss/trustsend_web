@@ -1,21 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ComponentType } from "react";
-import {
-  ArrowLeftRight,
-  ArrowRight,
-  BadgeCheck,
-  Bell,
-  CreditCard,
-  Info,
-  KeyRound,
-  Lock,
-  Repeat,
-  Send,
-  ShieldCheck,
-  Smartphone,
-  TrendingDown,
-  TrendingUp,
-} from "lucide-react";
+import { ArrowRight, Info, Plus, TrendingDown, TrendingUp } from "lucide-react";
 import { Nav } from "../components/Nav";
 import { Footer } from "../components/Footer";
 import { CookieConsent } from "../components/CookieConsent";
@@ -25,20 +10,32 @@ import { useTranslation } from "react-i18next";
 import { useContent } from "../hooks/useContent";
 import { businessUrl } from "../lib/domains";
 import type { CryptoAsset } from "../data/content.fr";
-import arcAsset from "../assets/Group (1).png";
-import loopPattern from "../assets/Group (2).png";
+import { SectionHeading } from "../components/SectionHeading";
+import {
+  CardIcon,
+  KeyIcon,
+  PhoneIcon,
+  SecurityIcon,
+  SendIcon,
+  SwapIcon,
+  TrackingIcon,
+  TradeIcon,
+  VaultIcon,
+  VerifiedIcon,
+} from "../components/StandardIcons";
 
-const icons: Record<string, ComponentType<{ size?: number; className?: string }>> = {
-  ArrowLeftRight,
-  Repeat,
-  ShieldCheck,
-  Smartphone,
-  Send,
-  CreditCard,
-  Lock,
-  BadgeCheck,
-  Bell,
-  KeyRound,
+// Jeu d'icônes maison (StandardIcons), comme sur la home
+const icons: Record<string, ComponentType<{ className?: string }>> = {
+  ArrowLeftRight: TradeIcon,
+  Repeat: SwapIcon,
+  ShieldCheck: SecurityIcon,
+  Smartphone: PhoneIcon,
+  Send: SendIcon,
+  CreditCard: CardIcon,
+  Lock: VaultIcon,
+  BadgeCheck: VerifiedIcon,
+  Bell: TrackingIcon,
+  KeyRound: KeyIcon,
 };
 
 const HERO_PHOTO =
@@ -166,30 +163,16 @@ export function Crypto() {
         </section>
 
         {/* =================================================== MARKET ===== */}
-        <section className="relative overflow-hidden py-24">
-          <img
-            src={arcAsset}
-            alt=""
-            aria-hidden
-            className="pointer-events-none absolute right-0 top-16 hidden w-24 select-none opacity-80 lg:block"
-          />
+        <section className="py-24 lg:py-32">
+          <div className="mx-auto max-w-6xl px-6">
+            <Reveal className="flex flex-wrap items-end justify-between gap-6">
+              <SectionHeading title={market.title} desc={market.subtitle} />
 
-          <div className="relative mx-auto max-w-5xl px-6">
-            <Reveal className="mx-auto max-w-2xl text-center">
-              <span className="text-sm font-semibold tracking-wide text-brand">
-                {market.eyebrow}
-              </span>
-              <h2 className="mt-3 font-display text-3xl font-bold text-ink lg:text-4xl">
-                {market.title}
-              </h2>
-              <p className="mt-4 text-lg text-muted">{market.subtitle}</p>
-
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+                <span className="inline-flex items-center gap-2 font-medium text-ink">
                   <span
-                    className={`h-2 w-2 rounded-full ${
-                      live ? "animate-pulse bg-[#16a34a]" : "bg-muted/40"
-                    }`}
+                    aria-hidden
+                    className={`h-2 w-2 rounded-full ${live ? "bg-[#16a34a]" : "bg-muted/40"}`}
                   />
                   {market.liveLabel}
                 </span>
@@ -203,406 +186,323 @@ export function Crypto() {
                   </span>
                 )}
                 <span>{market.sourceLabel}</span>
-              </div>
+              </p>
             </Reveal>
 
             {/* ----- Stablecoins, mis en avant ----- */}
-            <Reveal delay={0.1}>
-              <div className="mt-12 rounded-5xl border border-brand/15 bg-brand-light/40 p-6 lg:p-8">
-                <div className="flex flex-wrap items-baseline justify-between gap-3">
-                  <div>
-                    <h3 className="font-display text-xl font-bold text-ink">
-                      {market.stableTitle}
-                    </h3>
-                    <p className="mt-1 max-w-xl text-sm text-muted">
-                      {market.stableSubtitle}
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand">
-                    {market.pegLabel}
-                  </span>
-                </div>
+            <div className="mt-16 flex flex-wrap items-baseline justify-between gap-3">
+              <div>
+                <h3 className="font-display text-xl font-semibold text-ink">
+                  {market.stableTitle}
+                </h3>
+                <p className="mt-1 max-w-xl text-pretty text-muted">{market.stableSubtitle}</p>
+              </div>
+              <span className="text-sm font-medium text-accent">{market.pegLabel}</span>
+            </div>
 
-                <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                  {stableAssets.map((coin) => (
-                    <div
-                      key={coin.symbol}
-                      className="rounded-3xl border border-surface-2 bg-white p-5"
-                    >
-                      <div className="flex items-center gap-3">
+            <ul className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-surface-2 bg-surface-2 sm:grid-cols-3">
+              {stableAssets.map((coin) => (
+                <li key={coin.symbol} className="bg-white p-6">
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={coin.image}
+                      alt=""
+                      width={36}
+                      height={36}
+                      loading="lazy"
+                      className="h-9 w-9 shrink-0 rounded-full object-contain"
+                    />
+                    <span className="min-w-0">
+                      <span className="block truncate font-display font-semibold text-ink">
+                        {coin.name}
+                      </span>
+                      {coin.network && (
+                        <span className="block text-xs text-muted">{coin.network}</span>
+                      )}
+                    </span>
+                  </div>
+                  <p className="mt-5 font-display text-2xl font-semibold tabular-nums text-ink">
+                    {priceFormatter(coin.price)}
+                  </p>
+                  <p
+                    className={`mt-1 text-sm font-medium tabular-nums ${
+                      coin.up ? "text-[#16a34a]" : "text-[#dc2626]"
+                    }`}
+                  >
+                    {changeFormatter(coin.change)}{" "}
+                    <span className="text-muted">· {market.change24h}</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+
+            {/* ----- Autres actifs ----- */}
+            <h3 className="mt-16 font-display text-xl font-semibold text-ink">
+              {market.othersTitle}
+            </h3>
+
+            <table className="mt-6 w-full border-t border-surface-2 text-left">
+              <thead className="sr-only sm:not-sr-only">
+                <tr className="text-sm text-muted">
+                  <th scope="col" className="py-3 font-medium">
+                    <span className="sr-only">{market.othersTitle}</span>
+                  </th>
+                  <th scope="col" className="py-3 text-right font-medium">
+                    {market.priceLabel}
+                  </th>
+                  <th scope="col" className="w-28 py-3 text-right font-medium">
+                    {market.change24h}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {otherAssets.map((coin) => (
+                  <tr key={coin.symbol} className="border-t border-surface-2">
+                    <th scope="row" className="py-4 pr-4 font-normal">
+                      <span className="flex min-w-0 items-center gap-3">
                         <img
                           src={coin.image}
-                          alt={coin.name}
-                          width={40}
-                          height={40}
+                          alt=""
+                          width={32}
+                          height={32}
                           loading="lazy"
-                          className="h-10 w-10 shrink-0 rounded-full object-contain"
+                          className="h-8 w-8 shrink-0 rounded-full object-contain"
                         />
                         <span className="min-w-0">
                           <span className="block truncate font-display font-semibold text-ink">
                             {coin.name}
                           </span>
-                          {coin.network && (
-                            <span className="block text-[11px] text-muted">
-                              {coin.network}
-                            </span>
-                          )}
-                        </span>
-                      </div>
-
-                      <p className="mt-4 font-display text-2xl font-bold text-ink">
-                        {priceFormatter(coin.price)}
-                      </p>
-                      <p
-                        className={`mt-0.5 text-xs font-semibold ${
-                          coin.up ? "text-[#16a34a]" : "text-[#dc2626]"
-                        }`}
-                      >
-                        {changeFormatter(coin.change)} · {market.change24h}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Reveal>
-
-            {/* ----- Autres actifs ----- */}
-            <Reveal delay={0.15}>
-              <h3 className="mt-14 font-display text-xl font-bold text-ink">
-                {market.othersTitle}
-              </h3>
-
-              <div className="mt-5 overflow-hidden rounded-4xl border border-surface-2">
-                <div className="hidden grid-cols-[1.4fr_1fr_1fr] gap-4 border-b border-surface-2 bg-surface px-6 py-3 text-xs font-semibold uppercase tracking-wide text-muted sm:grid">
-                  <span>&nbsp;</span>
-                  <span className="text-right">{market.priceLabel}</span>
-                  <span className="text-right">{market.change24h}</span>
-                </div>
-
-                {otherAssets.map((coin) => (
-                  <div
-                    key={coin.symbol}
-                    className="grid grid-cols-[1.4fr_1fr_1fr] items-center gap-4 border-b border-surface-2 px-6 py-4 last:border-0 transition-colors hover:bg-surface"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <img
-                        src={coin.image}
-                        alt={coin.name}
-                        width={36}
-                        height={36}
-                        loading="lazy"
-                        className="h-9 w-9 shrink-0 rounded-full object-contain"
-                      />
-                      <span className="min-w-0">
-                        <span className="block truncate font-display font-semibold text-ink">
-                          {coin.name}
-                        </span>
-                        <span className="block text-xs text-muted">
-                          {coin.symbol}
+                          <span className="block text-sm text-muted">{coin.symbol}</span>
                         </span>
                       </span>
-                    </div>
-
-                    <span className="text-right font-display font-semibold text-ink">
+                    </th>
+                    <td className="py-4 text-right font-display font-semibold tabular-nums text-ink">
                       {priceFormatter(coin.price)}
-                    </span>
-
-                    <span
-                      className={`flex items-center justify-end gap-1 text-sm font-semibold ${
+                    </td>
+                    <td
+                      className={`py-4 text-right text-sm font-medium tabular-nums ${
                         coin.up ? "text-[#16a34a]" : "text-[#dc2626]"
                       }`}
                     >
-                      {coin.up ? (
-                        <TrendingUp size={14} />
-                      ) : (
-                        <TrendingDown size={14} />
-                      )}
-                      {changeFormatter(coin.change)}
-                    </span>
-                  </div>
+                      <span className="inline-flex items-center justify-end gap-1">
+                        {coin.up ? (
+                          <TrendingUp size={14} aria-hidden />
+                        ) : (
+                          <TrendingDown size={14} aria-hidden />
+                        )}
+                        {changeFormatter(coin.change)}
+                      </span>
+                    </td>
+                  </tr>
                 ))}
-              </div>
-            </Reveal>
+              </tbody>
+            </table>
 
-            <p className="mt-3 text-center text-xs text-muted">
+            <p className="mt-4 border-t border-surface-2 pt-4 text-sm text-muted">
               {live ? market.note : market.offlineNote}
             </p>
           </div>
         </section>
 
         {/* ================================================= FEATURES ===== */}
-        <section className="relative overflow-hidden py-24">
-          <img
-            src={loopPattern}
-            alt=""
-            aria-hidden
-            className="pointer-events-none absolute -bottom-20 -left-20 hidden w-72 select-none opacity-20 lg:block"
-          />
-
-          <div className="relative mx-auto max-w-7xl px-6">
-            <Reveal className="mx-auto max-w-2xl text-center">
-              <h2 className="font-display text-3xl font-bold text-ink lg:text-4xl">
-                {features.title}
-              </h2>
-              <p className="mt-4 text-lg text-muted">{features.subtitle}</p>
+        <section className="bg-surface py-24 lg:py-32">
+          <div className="mx-auto max-w-6xl px-6">
+            <Reveal>
+              <SectionHeading title={features.title} desc={features.subtitle} />
             </Reveal>
 
-            <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {features.items.map((item, i) => {
-                const Icon = icons[item.icon] ?? ArrowLeftRight;
+            <ul className="mt-14 grid gap-x-16 border-t border-ink/10 sm:grid-cols-2">
+              {features.items.map((item) => {
+                const Icon = icons[item.icon] ?? TradeIcon;
                 return (
-                  <Reveal key={item.title} delay={i * 0.06}>
-                    <div className="group h-full rounded-4xl border border-surface-2 p-6 transition-all hover:border-brand/20 hover:shadow-soft">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-light transition-colors group-hover:bg-brand">
-                        <Icon
-                          size={18}
-                          className="text-brand transition-colors group-hover:text-white"
-                        />
-                      </div>
-                      <h3 className="mt-4 font-display font-semibold text-ink">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1.5 text-sm text-muted">{item.desc}</p>
+                  <li key={item.title} className="flex items-start gap-5 border-b border-ink/10 py-7">
+                    <Icon className="h-11 w-11 shrink-0" />
+                    <div>
+                      <h3 className="font-display text-lg font-semibold text-ink">{item.title}</h3>
+                      <p className="mt-1.5 text-pretty text-muted">{item.desc}</p>
                     </div>
-                  </Reveal>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
         </section>
 
         {/* ==================================================== STEPS ===== */}
-        <section className="bg-surface py-24">
-          <div className="mx-auto max-w-5xl px-6">
-            <Reveal className="mx-auto max-w-2xl text-center">
-              <span className="text-sm font-semibold tracking-wide text-brand">
-                {steps.eyebrow}
-              </span>
-              <h2 className="mt-3 font-display text-3xl font-bold text-ink lg:text-4xl">
-                {steps.title}
-              </h2>
+        <section className="py-24 lg:py-32">
+          <div className="mx-auto max-w-6xl px-6">
+            <Reveal>
+              <SectionHeading title={steps.title} />
             </Reveal>
 
-            <div className="mt-14 grid gap-5 md:grid-cols-3">
+            <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
               {steps.items.map((step, i) => (
-                <Reveal key={step.title} delay={i * 0.08}>
-                  <div className="h-full rounded-4xl border border-surface-2 bg-white p-6">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand font-display text-sm font-bold text-white">
-                      {i + 1}
-                    </span>
-                    <h3 className="mt-4 font-display font-semibold text-ink">
-                      {step.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm text-muted">{step.desc}</p>
-                  </div>
-                </Reveal>
+                <li key={step.title} className="border-t-2 border-ink/10 pt-6 first:border-accent">
+                  <span className="font-display text-sm font-semibold tabular-nums text-accent">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="mt-3 font-display text-xl font-semibold text-ink">{step.title}</h3>
+                  <p className="mt-2 text-pretty text-muted">{step.desc}</p>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
         </section>
 
         {/* =============================================== STABLECOINS ===== */}
-        <section className="py-24">
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-16">
+        <section className="pb-24 lg:pb-32">
+          <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-2 lg:items-center lg:gap-20">
+            <img
+              src={stablecoins.photo}
+              alt=""
+              aria-hidden
+              loading="lazy"
+              className="aspect-[4/3] w-full rounded-3xl object-cover"
+            />
+
+            <div>
               <Reveal>
-                <img
-                  src={stablecoins.photo}
-                  alt=""
-                  aria-hidden
-                  loading="lazy"
-                  className="aspect-[4/3] w-full rounded-5xl object-cover"
-                />
+                <SectionHeading title={stablecoins.title} desc={stablecoins.desc} />
               </Reveal>
 
-              <Reveal delay={0.1}>
-                <span className="text-sm font-semibold tracking-wide text-brand">
-                  {stablecoins.eyebrow}
-                </span>
-                <h2 className="mt-3 font-display text-3xl font-bold text-ink lg:text-4xl">
-                  {stablecoins.title}
-                </h2>
-                <p className="mt-4 text-lg text-muted">{stablecoins.desc}</p>
-
-                <div className="mt-8 grid gap-5 sm:grid-cols-2">
-                  {stablecoins.items.map((item) => (
-                    <div key={item.title}>
-                      <p className="font-display font-semibold text-ink">
-                        {item.title}
-                      </p>
-                      <p className="mt-1 text-sm text-muted">{item.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              </Reveal>
+              <ul className="mt-10 grid gap-x-10 sm:grid-cols-2">
+                {stablecoins.items.map((item) => (
+                  <li key={item.title} className="border-t border-surface-2 py-5">
+                    <p className="font-display font-semibold text-ink">{item.title}</p>
+                    <p className="mt-1.5 text-sm text-pretty text-muted">{item.desc}</p>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
 
         {/* ================================================= SECURITY ===== */}
-        <section className="pb-24">
-          <div className="mx-auto max-w-7xl px-6">
-            <Reveal className="mx-auto max-w-2xl text-center">
-              <span className="text-sm font-semibold tracking-wide text-brand">
-                {security.eyebrow}
-              </span>
-              <h2 className="mt-3 font-display text-3xl font-bold text-ink lg:text-4xl">
-                {security.title}
-              </h2>
-              <p className="mt-4 text-lg text-muted">{security.desc}</p>
+        <section className="border-t border-surface-2 py-24 lg:py-32">
+          <div className="mx-auto max-w-6xl px-6">
+            <Reveal>
+              <SectionHeading title={security.title} desc={security.desc} />
             </Reveal>
 
-            <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {security.items.map((item, i) => {
-                const Icon = icons[item.icon] ?? ShieldCheck;
+            <ul className="mt-14 grid grid-cols-1 gap-px border-y border-surface-2 bg-surface-2 sm:grid-cols-2 lg:grid-cols-4">
+              {security.items.map((item) => {
+                const Icon = icons[item.icon] ?? SecurityIcon;
                 return (
-                  <Reveal key={item.title} delay={i * 0.06}>
-                    <div className="h-full rounded-4xl border border-surface-2 p-6">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-light">
-                        <Icon size={17} className="text-brand" />
-                      </div>
-                      <p className="mt-3 font-display font-semibold text-ink">
-                        {item.title}
-                      </p>
-                      <p className="mt-1 text-sm text-muted">{item.desc}</p>
-                    </div>
-                  </Reveal>
+                  <li key={item.title} className="bg-white py-8 sm:px-6 lg:first:pl-0">
+                    <Icon className="h-11 w-11" />
+                    <p className="mt-5 font-display font-semibold text-ink">{item.title}</p>
+                    <p className="mt-1.5 text-sm text-pretty text-muted">{item.desc}</p>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
         </section>
 
         {/* ===================================================== FEES ===== */}
-        <section className="pb-24">
-          <div className="mx-auto max-w-5xl px-6">
-            <Reveal className="mx-auto max-w-2xl text-center">
-              <span className="text-sm font-semibold tracking-wide text-brand">
-                {fees.eyebrow}
-              </span>
-              <h2 className="mt-3 font-display text-3xl font-bold text-ink lg:text-4xl">
-                {fees.title}
-              </h2>
-            </Reveal>
+        <section className="bg-surface py-24 lg:py-32">
+          <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
+            <Reveal>
+              <SectionHeading title={fees.title} desc={fees.note} />
 
-            <Reveal delay={0.1}>
-              <div className="mt-12 overflow-hidden rounded-4xl border border-surface-2">
-                {fees.rows.map((row, i) => (
-                  <div
-                    key={row.label}
-                    className={`flex items-center justify-between px-6 py-4 ${
-                      i % 2 === 1 ? "bg-surface" : ""
-                    }`}
-                  >
-                    <span className="text-sm text-ink/80">{row.label}</span>
-                    <span className="font-display font-bold text-brand">
-                      {row.value}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
-
-            <p className="mt-3 text-center text-xs text-muted">{fees.note}</p>
-
-            <Reveal delay={0.15}>
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
-                <span className="text-xs font-semibold uppercase tracking-wide text-muted">
-                  {fees.providersLabel}
-                </span>
-                <div className="flex flex-wrap items-center gap-3">
-                  {mobileMoneyProviders.map((p) => (
+              <p className="mt-10 text-sm text-muted">{fees.providersLabel}</p>
+              <ul className="mt-3 flex flex-wrap items-center gap-2">
+                {mobileMoneyProviders.map((p) => (
+                  <li key={p.name}>
                     <img
-                      key={p.name}
                       src={p.src}
                       alt={p.name}
-                      className="h-8 w-8 rounded-md border border-surface-2 bg-white object-contain p-1"
+                      title={p.name}
+                      width={36}
+                      height={36}
+                      className="h-9 w-9 rounded-lg border border-surface-2 bg-white object-contain p-1"
                     />
-                  ))}
-                </div>
-              </div>
+                  </li>
+                ))}
+              </ul>
             </Reveal>
+
+            <dl className="border-t border-ink/10">
+              {fees.rows.map((row) => (
+                <div
+                  key={row.label}
+                  className="flex items-baseline justify-between gap-6 border-b border-ink/10 py-5"
+                >
+                  <dt className="text-ink">{row.label}</dt>
+                  <dd className="font-display text-xl font-semibold tabular-nums text-ink">
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 
         {/* ===================================================== RISK ===== */}
-        <section className="px-6 pb-24">
-          <Reveal className="mx-auto max-w-5xl">
-            <div className="flex gap-4 rounded-4xl border border-surface-2 bg-surface p-6">
-              <Info size={20} className="mt-0.5 shrink-0 text-brand" />
-              <div>
-                <p className="font-display font-semibold text-ink">
-                  {risk.title}
-                </p>
-                <p className="mt-1 text-sm leading-relaxed text-muted">
-                  {risk.desc}
-                </p>
-              </div>
+        <section className="px-6 pt-16">
+          <div className="mx-auto flex max-w-6xl gap-4 border-b border-surface-2 pb-16">
+            <Info size={20} aria-hidden className="mt-0.5 shrink-0 text-muted" />
+            <div>
+              <p className="font-display font-semibold text-ink">{risk.title}</p>
+              <p className="mt-1.5 max-w-[75ch] text-sm leading-relaxed text-pretty text-muted">
+                {risk.desc}
+              </p>
             </div>
-          </Reveal>
+          </div>
         </section>
 
-        {/* ====================================================== FAQ ===== */}
-        <section className="pb-24">
-          <div className="mx-auto max-w-3xl px-6">
-            <Reveal className="text-center">
-              <h2 className="font-display text-3xl font-bold text-ink lg:text-4xl">
-                {faq.title}
-              </h2>
-            </Reveal>
+        {/* ======================================================= FAQ ===== */}
+        <section className="py-24 lg:py-32">
+          <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+            <SectionHeading title={faq.title} />
 
-            <div className="mt-10 divide-y divide-surface-2 border-y border-surface-2">
-              {faq.items.map((item, i) => (
-                <Reveal key={item.q} delay={i * 0.05}>
-                  <details className="group py-5">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display font-semibold text-ink marker:hidden">
-                      {item.q}
-                      <span className="shrink-0 text-brand transition-transform group-open:rotate-45">
-                        +
-                      </span>
-                    </summary>
-                    <p className="mt-3 text-sm leading-relaxed text-muted">
-                      {item.a}
-                    </p>
-                  </details>
-                </Reveal>
+            <div className="border-t border-surface-2">
+              {faq.items.map((item) => (
+                <details key={item.q} className="group border-b border-surface-2">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 font-display text-lg font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                    {item.q}
+                    <Plus
+                      size={20}
+                      aria-hidden
+                      className="shrink-0 text-muted transition-transform duration-300 group-open:rotate-45"
+                    />
+                  </summary>
+                  <p className="-mt-2 max-w-[65ch] pb-6 text-pretty leading-relaxed text-muted">
+                    {item.a}
+                  </p>
+                </details>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ====================================================== CTA ===== */}
+        {/* ======================================================= CTA ===== */}
         <section className="px-6 pb-24">
-          <Reveal className="mx-auto max-w-6xl">
-            <div className="relative overflow-hidden rounded-5xl bg-brand px-8 py-16 text-center lg:py-20">
-              <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10" />
-              <div className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-white/10" />
-
-              <h2 className="relative mx-auto max-w-2xl font-display text-3xl font-bold text-white lg:text-4xl">
+          <div className="mx-auto max-w-6xl rounded-3xl bg-brand px-8 py-16 sm:px-14 lg:flex lg:items-center lg:justify-between lg:gap-12 lg:py-20">
+            <div className="max-w-xl">
+              <h2 className="font-display text-3xl font-semibold tracking-tight text-balance text-white lg:text-4xl">
                 {cta.title}
               </h2>
-              <p className="relative mx-auto mt-4 max-w-2xl text-lg text-white/80">
-                {cta.desc}
-              </p>
-
-              <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
-                <a
-                  href={businessUrl("/signup")}
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-semibold text-brand transition-colors hover:bg-white/90"
-                >
-                  {cta.primary} <ArrowRight size={18} />
-                </a>
-                <a
-                  href="https://wa.me/243972716360"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/30 px-7 py-3.5 font-semibold text-white transition-colors hover:border-white"
-                >
-                  {cta.secondary}
-                </a>
-              </div>
+              <p className="mt-4 text-lg text-pretty text-white/75">{cta.desc}</p>
             </div>
-          </Reveal>
+
+            <div className="mt-10 flex flex-wrap gap-3 lg:mt-0 lg:shrink-0">
+              <a
+                href={businessUrl("/signup")}
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 font-semibold text-brand transition-colors hover:bg-white/90"
+              >
+                {cta.primary} <ArrowRight size={18} aria-hidden />
+              </a>
+              <a
+                href="https://wa.me/243972716360"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-6 py-3.5 font-semibold text-white transition-colors hover:border-white/60"
+              >
+                {cta.secondary}
+              </a>
+            </div>
+          </div>
         </section>
       </main>
 

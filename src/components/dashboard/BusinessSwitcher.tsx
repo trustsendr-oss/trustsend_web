@@ -11,7 +11,7 @@ function Mark({ name, size = "md" }: { name: string; size?: "sm" | "md" }) {
   return (
     <span
       aria-hidden
-      className={`flex shrink-0 items-center justify-center rounded-lg bg-brand font-semibold text-white ${
+      className={`flex shrink-0 items-center justify-center rounded-full bg-[#1E1872] font-bold text-white ${
         size === "sm" ? "h-6 w-6 text-[11px]" : "h-8 w-8 text-sm"
       }`}
     >
@@ -91,16 +91,16 @@ export function BusinessSwitcher() {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={t("dashboard.switcher.label", { name: me.business.name })}
-        className="flex h-10 items-center gap-2 rounded-full border border-black/10 bg-white ps-1 pe-2 text-start transition-colors hover:bg-surface sm:pe-3"
+        className="flex h-11 items-center gap-2 rounded-full  bg-white ps-1.5 pe-2 text-start transition-colors hover:border-[#0F1222]/[0.14] sm:pe-3"
       >
-        <Mark name={me.business.name} />
+        <ChevronDown size={14} aria-hidden className="text-muted" />
         <span className="hidden min-w-0 md:block">
-          <span className="block max-w-40 truncate text-sm font-medium leading-tight text-ink">
+          <span className="block max-w-40 truncate text-[13px] font-semibold leading-tight text-[#0F1222]">
             {me.business.name}
           </span>
-          <span className="block max-w-40 truncate text-[11px] leading-tight text-muted">{roleLabel}</span>
+          <span className="block max-w-40 truncate text-[11px] font-medium leading-tight text-[#9A9CA8]">{roleLabel}</span>
         </span>
-        <ChevronDown size={14} aria-hidden className="text-muted" />
+        <Mark name={me.business.name} />
       </button>
 
       <AnimatePresence>

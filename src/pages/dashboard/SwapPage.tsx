@@ -177,7 +177,7 @@ export function SwapPage() {
 
   return (
     <div className="max-w-xl">
-      <h1 className="font-display text-2xl font-bold text-ink">{t("dashboard.swap.title")}</h1>
+      <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.025em] text-ink sm:text-[28px]">{t("dashboard.swap.title")}</h1>
       <p className="mt-1 text-muted">{t("dashboard.swap.subtitle")}</p>
 
       {activeWallets.length < 2 ? (
@@ -185,7 +185,7 @@ export function SwapPage() {
           <p className="text-sm text-muted">{t("dashboard.swap.needTwoWallets")}</p>
           <Link
             to="/dashboard/wallet/new"
-            className="mt-4 inline-flex items-center gap-2 rounded bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
           >
             <Plus size={16} /> {t("dashboard.swap.addWallet")}
           </Link>
@@ -209,7 +209,7 @@ export function SwapPage() {
           <button
             type="button"
             onClick={startNewSwap}
-            className="mt-5 inline-flex items-center gap-2 rounded bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
           >
             <RefreshCw size={15} /> {t("dashboard.swap.newSwap")}
           </button>
@@ -341,7 +341,7 @@ export function SwapPage() {
           </div>
 
           {notice && (
-            <p className="mt-4 flex items-center gap-1.5 rounded border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-700">
+            <p className="mt-4 flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-700">
               <AlertCircle size={15} /> {notice}
             </p>
           )}
@@ -353,7 +353,7 @@ export function SwapPage() {
               executeMutation.reset();
               setPinOpen(true);
             }}
-            className="mt-5 w-full rounded bg-brand px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-5 w-full rounded-full bg-brand px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t("dashboard.swap.submit")}
           </button>

@@ -575,7 +575,7 @@ function InviteForm({
           type="submit"
           disabled={invite.isPending}
           aria-busy={invite.isPending || undefined}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-medium text-white transition-colors hover:bg-accent/90 disabled:opacity-60"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand px-6 text-sm font-medium text-white transition-colors hover:bg-accent/90 disabled:opacity-60"
         >
           {invite.isPending ? (
             <ButtonSpinner label={t("dashboard.team.sending")} size={16} />

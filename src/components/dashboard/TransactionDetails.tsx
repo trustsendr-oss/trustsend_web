@@ -24,6 +24,7 @@ const statusClasses: Record<TransactionStatus, string> = {
   completed: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
   failed: "bg-red-50 text-red-700 ring-red-600/20",
   pending: "bg-amber-50 text-amber-700 ring-amber-600/20",
+  processing: "bg-amber-50 text-amber-700 ring-amber-600/20",
   initiated: "bg-brand-light text-brand ring-brand/20",
 };
 
@@ -31,6 +32,7 @@ const statusDots: Record<TransactionStatus, string> = {
   completed: "bg-emerald-500",
   failed: "bg-red-500",
   pending: "bg-amber-500",
+  processing: "bg-amber-500",
   initiated: "bg-brand",
 };
 

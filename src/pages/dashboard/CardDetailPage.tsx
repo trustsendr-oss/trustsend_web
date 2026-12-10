@@ -235,7 +235,7 @@ export function CardDetailPage() {
         )}
 
         {(freeze.isError || unfreeze.isError || terminate.isError) && (
-          <p className="mt-4 flex items-center gap-1.5 rounded border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+          <p className="mt-4 flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
             <AlertCircle size={15} />
             {cardErrorMessage(freeze.error ?? unfreeze.error ?? terminate.error, t)}
           </p>

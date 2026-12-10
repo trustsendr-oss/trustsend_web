@@ -117,7 +117,7 @@ export function PinModal({
         </div>
 
         {error && (
-          <p className="mt-4 flex items-center gap-1.5 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p className="mt-4 flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle size={14} className="shrink-0" />
             {error}
           </p>
@@ -128,7 +128,7 @@ export function PinModal({
           onClick={submit}
           disabled={pin.length !== PIN_LENGTH || loading}
           aria-busy={loading || undefined}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded bg-brand px-6 py-3 font-semibold text-white shadow-soft transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 font-semibold text-white shadow-soft transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? (
             <ButtonSpinner label={t("dashboard.mobileMoneyForm.pinModalConfirming")} />

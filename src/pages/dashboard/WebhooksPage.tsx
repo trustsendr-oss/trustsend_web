@@ -40,7 +40,7 @@ export function WebhooksPage() {
 
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold text-ink">{t("dashboard.webhooks.title")}</h1>
+      <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.025em] text-ink sm:text-[28px]">{t("dashboard.webhooks.title")}</h1>
       <p className="mt-1 text-muted">
         {t("dashboard.webhooks.subtitle")}
       </p>
@@ -50,7 +50,7 @@ export function WebhooksPage() {
           <p className="text-sm font-semibold text-amber-800">
             {t("dashboard.webhooks.secretNotice")}
           </p>
-          <code className="mt-3 block truncate rounded border border-amber-200 bg-white px-3.5 py-2.5 text-sm text-ink">
+          <code className="mt-3 block truncate rounded-xl border border-amber-200 bg-white px-3.5 py-2.5 text-sm text-ink">
             {create.data.secret}
           </code>
         </div>
@@ -70,7 +70,7 @@ export function WebhooksPage() {
             value={url}
             onInput={(e) => setUrl(e.currentTarget.value)}
             placeholder="https://maboutique.com/webhooks/Reemite"
-            className="w-full rounded border border-surface-2 bg-surface px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand-light"
+            className="w-full rounded-xl border border-surface-2 bg-surface px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand-light"
           />
         </div>
 
@@ -80,7 +80,7 @@ export function WebhooksPage() {
             {WEBHOOK_EVENTS.map((event) => (
               <label
                 key={event}
-                className="flex items-center gap-2 rounded border border-surface-2 px-3 py-2 text-sm text-ink"
+                className="flex items-center gap-2 rounded-xl border border-surface-2 px-3 py-2 text-sm text-ink"
               >
                 <input
                   type="checkbox"
@@ -95,7 +95,7 @@ export function WebhooksPage() {
         </div>
 
         {create.isError && (
-          <p className="flex items-center gap-1.5 rounded border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+          <p className="flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
             <AlertCircle size={15} /> {t("dashboard.webhooks.createError")}
           </p>
         )}
@@ -104,7 +104,7 @@ export function WebhooksPage() {
           type="submit"
           disabled={create.isPending || events.length === 0}
           aria-busy={create.isPending || undefined}
-          className="inline-flex items-center gap-2 rounded bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
           {create.isPending ? (
             <Loader2 size={16} className="animate-spin" aria-hidden="true" />

@@ -8,20 +8,16 @@ import {
 import { ButtonSpinner, LoadingSpinner } from "../../components/LoadingSpinner";
 import {
   AlertCircle,
-  AlertTriangle,
   Building2,
-  Calendar,
   Check,
   ChevronRight,
   Copy,
-  Hash,
   KeyRound,
   Lock,
   Mail,
   Phone,
   ShieldCheck,
   UserRound,
-  Users,
   Webhook as WebhookIcon,
   X,
   type LucideIcon,
@@ -37,11 +33,10 @@ import {
 import { ApiError } from "../../lib/api";
 import { usePermissions } from "../../hooks/useMe";
 import { TeamSettings } from "../../components/dashboard/TeamSettings";
-import { useLocation, useNavigate } from "react-router-dom";
-import "../../styles/geist.css";
+import { useLocation } from "react-router-dom";
 
 /* -------------------------------------------------------------------------- */
-/*  Primitives (style Google Account / Material 3)                             */
+/*  Primitives (design system Reemite : encre #0F1222, bleu nuit, lavande)     */
 /* -------------------------------------------------------------------------- */
 
 type FieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> & {
@@ -52,19 +47,16 @@ type FieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> & {
 
 function Field({ id, label, onValue, ...input }: FieldProps) {
   return (
-    <div className="relative">
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-[13px] font-semibold text-[#0F1222]">
+        {label}
+      </label>
       <input
         id={id}
         onChange={(e) => onValue(e.currentTarget.value)}
-        className="peer h-14 w-full rounded-md border border-[#747775] bg-white px-4 text-[15px] text-[#1f1f1f] outline-none transition-colors placeholder:text-[#747775] hover:border-[#1f1f1f] focus:border-2 focus:border-accent focus:px-[15px]"
+        className="h-12 w-full rounded-xl border border-[#0F1222]/[0.12] bg-white px-4 text-[15px] font-medium text-[#0F1222] outline-none transition-[border-color,box-shadow] placeholder:font-normal placeholder:text-[#0F1222]/35 hover:border-[#0F1222]/25 focus:border-[#1E1872]/50 focus:shadow-[0_0_0_4px_rgba(30,24,114,0.08)]"
         {...input}
       />
-      <label
-        htmlFor={id}
-        className="pointer-events-none absolute left-3 top-0 -translate-y-1/2 bg-white px-1 text-xs text-[#444746] peer-focus:text-accent"
-      >
-        {label}
-      </label>
     </div>
   );
 }
@@ -86,7 +78,7 @@ function PinField(props: Omit<FieldProps, "type" | "inputMode">) {
 
 function ErrorText({ children }: { children: ReactNode }) {
   return (
-    <p className="flex items-center gap-2 text-sm text-[#b3261e]">
+    <p role="alert" className="flex items-center gap-2 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">
       <AlertCircle size={16} className="shrink-0" />
       {children}
     </p>
@@ -114,10 +106,10 @@ function Button({
       onClick={onClick}
       disabled={pending}
       aria-busy={pending || undefined}
-      className={`inline-flex h-10 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium transition-colors disabled:opacity-60 ${
+      className={`inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E1872] disabled:opacity-60 ${
         variant === "filled"
-          ? "bg-accent text-white hover:bg-accent/90 hover:shadow-sm"
-          : "text-accent hover:bg-accent/[0.08]"
+          ? "bg-[#1E1872] text-white hover:bg-[#2A2390]"
+          : "text-[#0F1222]/70 hover:bg-[#0F1222]/[0.05] hover:text-[#0F1222]"
       }`}
     >
       {pending && pendingLabel ? <ButtonSpinner label={pendingLabel} size={16} /> : children}
@@ -125,31 +117,28 @@ function Button({
   );
 }
 
-function Card({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description?: string;
-  children: ReactNode;
-}) {
+/** Une section de réglages, comme dans l'app : un titre, puis une surface blanche à lignes. */
+function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#dadce0] bg-white">
-      <header className="px-6 pb-2 pt-6">
-        <h2 className="text-[22px] leading-7 text-[#1f1f1f]">{title}</h2>
-        {description && <p className="mt-1 text-sm text-[#444746]">{description}</p>}
-      </header>
-      <div className="mt-2">{children}</div>
+    <section id={id} className="scroll-mt-6">
+      <h2 className="mb-3 text-[16.5px] font-bold tracking-[-0.01em] text-[#0F1222]">{title}</h2>
+      <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_rgba(15,18,34,0.06),0_1px_2px_-1px_rgba(15,18,34,0.06),0_2px_4px_0_rgba(15,18,34,0.04)]">
+        {children}
+      </div>
     </section>
   );
 }
 
+/**
+ * Une ligne de réglage : icône au trait, libellé, précision en dessous, et à droite ce qu'on
+ * peut en faire (« Modifier ») ou son état. Ouverte, elle déroule son formulaire sur place.
+ */
 function Row({
   icon: Icon,
   label,
+  meta,
   value,
-  warn,
+  tone = "muted",
   open,
   onToggle,
   trailing,
@@ -157,51 +146,52 @@ function Row({
 }: {
   icon: LucideIcon;
   label: string;
-  value: ReactNode;
-  warn?: boolean;
+  meta?: ReactNode;
+  value?: ReactNode;
+  tone?: "accent" | "muted" | "danger" | "success";
   open?: boolean;
   onToggle?: () => void;
   trailing?: ReactNode;
   children?: ReactNode;
 }) {
-  const interactive = Boolean(onToggle);
+  const valueTone = {
+    accent: "text-[#1E1872] font-semibold",
+    muted: "text-[#0F1222]/45 font-medium",
+    danger: "text-[#D92D3F] font-semibold",
+    success: "text-emerald-700 font-semibold",
+  }[tone];
   const content = (
     <>
       <Icon
         size={20}
-        className={`shrink-0 ${warn ? "text-[#b06000]" : "text-[#444746]"}`}
+        strokeWidth={1.75}
+        aria-hidden
+        className={`shrink-0 ${tone === "danger" ? "text-[#D92D3F]" : "text-[#0F1222]/45"}`}
       />
-      <div className="grid min-w-0 flex-1 gap-0.5 sm:grid-cols-[180px_1fr] sm:items-center sm:gap-6">
-        <span className="text-xs font-medium uppercase tracking-wide text-[#444746] sm:text-[13px] sm:normal-case sm:tracking-normal">
-          {label}
-        </span>
-        <span className="truncate text-[15px] text-[#1f1f1f]">{value}</span>
-      </div>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[14.5px] font-semibold text-[#0F1222]">{label}</span>
+        {meta && <span className="mt-0.5 block truncate text-[13px] font-medium text-[#0F1222]/50">{meta}</span>}
+      </span>
+      {value && <span className={`max-w-[45%] shrink-0 truncate text-[13px] ${valueTone}`}>{open ? null : value}</span>}
       {trailing}
-      {interactive && (
-        <ChevronRight
-          size={20}
-          className={`shrink-0 text-[#444746] transition-transform ${open ? "rotate-90" : ""}`}
-        />
-      )}
     </>
   );
 
   return (
-    <div className="border-t border-[#dadce0]">
-      {interactive ? (
+    <div className="border-t border-[#0F1222]/[0.06] first:border-t-0">
+      {onToggle ? (
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          className="flex min-h-16 w-full items-center gap-5 px-6 py-3 text-left transition-colors hover:bg-[#1f1f1f]/[0.04]"
+          className="flex min-h-[64px] w-full items-center gap-4 px-4 py-3 text-start transition-colors hover:bg-[#F7F7FA] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1E1872] sm:px-5"
         >
           {content}
         </button>
       ) : (
-        <div className="flex min-h-16 items-center gap-5 px-6 py-3">{content}</div>
+        <div className="flex min-h-[64px] items-center gap-4 px-4 py-3 sm:px-5">{content}</div>
       )}
-      {open && children && <div className="px-6 pb-6 pt-2 sm:pl-[68px]">{children}</div>}
+      {open && children && <div className="px-4 pt-1 pb-5 sm:ps-[60px] sm:pe-5">{children}</div>}
     </div>
   );
 }
@@ -232,16 +222,8 @@ export function ProfilePage() {
   // Un membre sans `settings.manage` voit le profil de l'entreprise sans pouvoir le modifier.
   const canEdit = can("settings.manage");
 
-  // L'onglet suit l'ancre de l'URL (#team, #security) : un lien peut mener droit à l'équipe.
+  // Un lien #team ou #security mène droit à la section concernée.
   const location = useLocation();
-  const navigate = useNavigate();
-  const tabFromHash = (hash: string): "general" | "security" | "team" =>
-    hash === "#team" ? "team" : hash === "#security" ? "security" : "general";
-  const requested = tabFromHash(location.hash);
-  // L'équipe n'est visible que de qui la gère : un lien #team mène sinon au profil.
-  const tab = requested === "team" && !can("team.manage") ? "general" : requested;
-  const setTab = (next: "general" | "security" | "team") =>
-    navigate({ hash: next === "general" ? "" : next }, { replace: true });
   const [editing, setEditing] = useState<Editing>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -266,6 +248,11 @@ export function ProfilePage() {
     const id = setTimeout(() => setToast(null), 4000);
     return () => clearTimeout(id);
   }, [toast]);
+
+  useEffect(() => {
+    if (!profile.data || !location.hash) return;
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [profile.data, location.hash]);
 
   if (profile.isLoading) {
     return <LoadingSpinner label={t("dashboard.profile.loading")} className="min-h-[50vh]" />;
@@ -381,85 +368,97 @@ export function ProfilePage() {
     </form>
   );
 
-  const tabs = [
-    { key: "general" as const, label: t("dashboard.profile.general"), icon: UserRound },
-    { key: "security" as const, label: t("dashboard.profile.security"), icon: ShieldCheck },
-    ...(can("team.manage")
-      ? [{ key: "team" as const, label: t("dashboard.profile.team"), icon: Users }]
-      : []),
-  ];
+
+  const since = new Date(account.created_at);
+  const sinceYear = Number.isNaN(since.getTime()) ? null : since.getFullYear();
+  const isOwner = me?.kind === "owner";
+  const canTeam = can("team.manage");
 
   return (
-    <div className="font-geist mx-auto max-w-3xl">
-      {/* ---------- En-tête ---------- */}
-      <header className="flex flex-col items-center pt-4 text-center">
-        <span className="flex h-24 w-24 items-center justify-center rounded-full bg-accent text-4xl font-medium text-white">
-          {initials}
-        </span>
-        <h1 className="mt-4 text-[28px] leading-9 text-[#1f1f1f]">
-          {t("dashboard.profile.welcome", { name: account.name })}
-        </h1>
-        <p className="mt-1 text-base text-[#444746]">{t("dashboard.profile.welcomeDesc")}</p>
+    <div className="font-jakarta -mx-5 -my-6 min-h-full bg-white lg:-mx-8 lg:-my-8">
+      {/* ---------- Bandeau : même bleu et même illustration que l'app ---------- */}
+      <header className="relative isolate overflow-hidden bg-[#1E1872] px-5 pt-8 pb-14 text-white sm:px-8 lg:px-10">
+        <div aria-hidden="true" className="absolute -top-4 -end-10 -z-10 h-[300px] w-[260px] sm:w-[320px]">
+          <img src="/assets/images/profile-hero.webp" alt="" className="h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-linear-to-r from-[#1E1872] to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-b from-transparent to-[#1E1872]" />
+        </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
-          <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#c4c7c5] px-3 text-[#444746]">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                account.status === "active"
-                  ? "bg-[#146c2e]"
-                  : account.status === "pending"
-                    ? "bg-[#b06000]"
-                    : "bg-[#b3261e]"
-              }`}
-            />
-            {t(`dashboard.profile.${STATUS_KEYS[account.status] ?? "statusActive"}`)}
-          </span>
-          <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#c4c7c5] px-3 text-[#444746]">
-            <Calendar size={14} />
-            {t("dashboard.profile.memberSince", {
-              year: new Date(account.created_at).getFullYear(),
-            })}
-          </span>
+        <div className="mx-auto max-w-3xl">
+          <div className="flex items-center gap-3.5">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-[15px] font-bold text-[#1E1872]">
+              {initials}
+            </span>
+            <div className="min-w-0">
+              <h1 className="truncate text-[17px] font-semibold tracking-[-0.01em]">{account.name}</h1>
+              <p className="truncate text-[13px] font-medium text-white/70">{account.email}</p>
+            </div>
+          </div>
+
+          {/* Le code tient la place du solde : c'est ce qu'on lit et qu'on dicte. */}
+          <div className="mt-8">
+            <div className="flex items-center gap-2">
+              <p className="text-[11px] font-semibold tracking-[0.1em] text-white/70 uppercase">
+                {t("dashboard.profile.businessCode")}
+              </p>
+              <button
+                type="button"
+                onClick={copyCode}
+                aria-label={t("dashboard.profile.copyCode")}
+                title={t("dashboard.profile.copyCode")}
+                className="-my-2 flex h-9 w-9 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+              >
+                {copied ? <Check size={16} strokeWidth={2.5} className="text-[#C6F076]" /> : <Copy size={15} />}
+              </button>
+              <span className="sr-only" aria-live="polite">
+                {copied ? t("dashboard.profile.copied") : ""}
+              </span>
+            </div>
+            <p className="mt-1 font-jakarta text-[34px] leading-[42px] font-extrabold tracking-[0.06em] tabular-nums sm:text-[38px]">
+              {account.code}
+            </p>
+            <p className="mt-3 text-[13px] font-medium text-white/70">
+              {t(`dashboard.profile.${STATUS_KEYS[account.status] ?? "statusActive"}`)}
+              {sinceYear && <> · {t("dashboard.profile.memberSince", { year: sinceYear })}</>}
+            </p>
+          </div>
         </div>
       </header>
 
-      {/* ---------- Onglets ---------- */}
-      <nav className="mt-8 flex justify-center overflow-x-auto border-b border-[#dadce0]">
-        {tabs.map((item) => {
-          const active = tab === item.key;
-          return (
+      {/* ---------- Feuille blanche qui chevauche le bandeau ---------- */}
+      <div className="relative -mt-6 rounded-t-[28px] bg-white px-5 pt-7 pb-16 sm:px-8 lg:px-10">
+        <div className="mx-auto max-w-3xl space-y-9">
+          {/* Code PIN manquant : le rappel reste tant qu'aucun code n'existe. */}
+          {isOwner && !pinSet && (
             <button
-              key={item.key}
               type="button"
               onClick={() => {
-                setTab(item.key);
-                setEditing(null);
+                if (editing !== "pin") toggle("pin");
+                document.getElementById("security")?.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
-              className={`relative flex h-12 shrink-0 items-center gap-2 px-4 text-sm font-medium sm:px-6 transition-colors hover:bg-[#1f1f1f]/[0.04] ${
-                active ? "text-accent" : "text-[#444746]"
-              }`}
+              className="flex w-full items-center gap-3.5 rounded-2xl border border-[#D92D3F]/40 bg-white px-4 py-3.5 text-start transition-colors hover:bg-[#FFF7F8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E1872]"
             >
-              <item.icon size={18} />
-              {item.label}
-              {active && (
-                <span className="absolute inset-x-4 bottom-0 h-[3px] rounded-t-full bg-accent" />
-              )}
+              <Lock size={22} aria-hidden className="shrink-0 text-[#D92D3F]" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14.5px] font-semibold text-[#0F1222]">
+                  {t("dashboard.profile.setPin")}
+                </span>
+                <span className="mt-0.5 block text-[13px] font-medium text-[#0F1222]/55">
+                  {t("dashboard.profile.pinDescNotSet")}
+                </span>
+              </span>
+              <ChevronRight size={18} aria-hidden className="shrink-0 text-[#D92D3F]" />
             </button>
-          );
-        })}
-      </nav>
+          )}
 
-      {/* ---------- Contenu ---------- */}
-      <div className="mt-8 space-y-6 pb-16">
-        {tab === "general" && (
-          <Card
-            title={t("dashboard.profile.accountInfo")}
-            description={t("dashboard.profile.accountInfoDesc")}
-          >
+          {/* ---------- Entreprise ---------- */}
+          <Section title={t("dashboard.profile.businessSection")}>
             <Row
               icon={Building2}
               label={t("dashboard.profile.companyName")}
-              value={account.name}
+              meta={account.name}
+              value={canEdit ? t("dashboard.profile.edit") : undefined}
+              tone="accent"
               open={editing === "name"}
               onToggle={canEdit ? () => toggle("name") : undefined}
             >
@@ -479,10 +478,10 @@ export function ProfilePage() {
             <Row
               icon={Mail}
               label={t("dashboard.profile.email")}
-              value={account.email}
+              meta={account.email}
               trailing={
                 <span title={t("dashboard.profile.emailLocked")}>
-                  <Lock size={16} className="shrink-0 text-[#747775]" />
+                  <Lock size={15} aria-label={t("dashboard.profile.emailLocked")} className="shrink-0 text-[#0F1222]/30" />
                 </span>
               }
             />
@@ -490,7 +489,9 @@ export function ProfilePage() {
             <Row
               icon={Phone}
               label={t("dashboard.profile.phone")}
-              value={account.phone}
+              meta={account.phone}
+              value={canEdit ? t("dashboard.profile.edit") : undefined}
+              tone="accent"
               open={editing === "phone"}
               onToggle={canEdit ? () => toggle("phone") : undefined}
             >
@@ -509,146 +510,62 @@ export function ProfilePage() {
             </Row>
 
             {(can("developers.manage") || canEdit) && (
-            <Row
-              icon={WebhookIcon}
-              label={t("dashboard.profile.webhookUrl")}
-              value={
-                account.webhook_url || (
-                  <span className="text-[#747775]">{t("dashboard.profile.notSet")}</span>
-                )
-              }
-              open={editing === "webhook_url"}
-              onToggle={canEdit ? () => toggle("webhook_url") : undefined}
-            >
-              {profileField(
-                "webhook_url",
-                <Field
-                  id="webhook_url"
-                  type="url"
-                  label={t("dashboard.profile.webhookUrl")}
-                  placeholder="https://maboutique.com/hook"
-                  autoFocus
-                  value={form.webhook_url}
-                  onValue={(webhook_url) => setForm((f) => ({ ...f, webhook_url }))}
-                />,
-              )}
-            </Row>
-
+              <Row
+                icon={WebhookIcon}
+                label={t("dashboard.profile.webhookUrl")}
+                meta={account.webhook_url || t("dashboard.profile.notSet")}
+                value={canEdit ? t("dashboard.profile.edit") : undefined}
+                tone="accent"
+                open={editing === "webhook_url"}
+                onToggle={canEdit ? () => toggle("webhook_url") : undefined}
+              >
+                {profileField(
+                  "webhook_url",
+                  <Field
+                    id="webhook_url"
+                    type="url"
+                    label={t("dashboard.profile.webhookUrl")}
+                    placeholder="https://maboutique.com/hook"
+                    autoFocus
+                    value={form.webhook_url}
+                    onValue={(webhook_url) => setForm((f) => ({ ...f, webhook_url }))}
+                  />,
+                )}
+              </Row>
             )}
+          </Section>
 
-            <Row
-              icon={Hash}
-              label={t("dashboard.profile.businessCode")}
-              value={<span className="font-mono">{account.code}</span>}
-              trailing={
-                <button
-                  type="button"
-                  onClick={copyCode}
-                  aria-label={t("dashboard.profile.copied")}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#444746] transition-colors hover:bg-[#1f1f1f]/[0.08]"
-                >
-                  {copied ? <Check size={18} className="text-[#146c2e]" /> : <Copy size={18} />}
-                </button>
-              }
-            />
-          </Card>
-        )}
+          {/* ---------- Accès d'un membre ---------- */}
+          {isMember && me?.member && (
+            <Section id="security" title={t("dashboard.profile.memberTitle")}>
+              <Row icon={UserRound} label={t("dashboard.profile.memberName")} meta={me.member.user.full_name ?? "—"} />
+              <Row icon={Mail} label={t("dashboard.profile.email")} meta={me.member.user.email ?? "—"} />
+              <Row icon={ShieldCheck} label={t("dashboard.profile.memberRole")} meta={t(`dashboard.team.roles.${me.role}`)} />
+              <Row
+                icon={KeyRound}
+                label={t("dashboard.profile.pinTitle")}
+                value={me.pin_set ? t("dashboard.profile.memberPinSet") : t("dashboard.profile.memberPinNotSet")}
+                tone={me.pin_set ? "success" : "danger"}
+              />
+              <p className="border-t border-[#0F1222]/[0.06] px-4 py-3.5 text-[13px] font-medium text-[#0F1222]/55 sm:px-5">
+                {t("dashboard.profile.memberCredentialsNote")}
+              </p>
+            </Section>
+          )}
 
-        {tab === "team" && <TeamSettings onToast={setToast} />}
-
-        {tab === "security" && isMember && me?.member && (
-          <Card
-            title={t("dashboard.profile.memberTitle")}
-            description={t("dashboard.profile.memberDesc")}
-          >
-            <Row
-              icon={UserRound}
-              label={t("dashboard.profile.memberName")}
-              value={me.member.user.full_name ?? "—"}
-            />
-            <Row icon={Mail} label={t("dashboard.profile.email")} value={me.member.user.email ?? "—"} />
-            <Row
-              icon={ShieldCheck}
-              label={t("dashboard.profile.memberRole")}
-              value={t(`dashboard.team.roles.${me.role}`)}
-            />
-            <Row
-              icon={KeyRound}
-              warn={!me.pin_set}
-              label={t("dashboard.profile.pinTitle")}
-              value={
-                me.pin_set ? (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Check size={16} className="text-[#146c2e]" />
-                    {t("dashboard.profile.memberPinSet")}
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 text-[#b06000]">
-                    <X size={16} />
-                    {t("dashboard.profile.memberPinNotSet")}
-                  </span>
-                )
-              }
-            />
-            <p className="border-t border-[#dadce0] px-6 py-4 text-sm text-[#444746]">
-              {t("dashboard.profile.memberCredentialsNote")}
-            </p>
-          </Card>
-        )}
-
-        {tab === "security" && me?.kind === "owner" && (
-          <>
-            {!pinSet && (
-              <div className="flex items-start gap-4 rounded-2xl bg-[#fef7e0] px-6 py-5">
-                <AlertTriangle size={22} className="mt-0.5 shrink-0 text-[#b06000]" />
-                <div className="flex-1">
-                  <p className="text-[15px] font-medium text-[#1f1f1f]">
-                    {t("dashboard.profile.pinNotConfigured")}
-                  </p>
-                  <p className="mt-0.5 text-sm text-[#444746]">
-                    {t("dashboard.profile.pinDescNotSet")}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => editing !== "pin" && toggle("pin")}
-                    className="mt-2 -ml-3 inline-flex h-9 items-center rounded-full px-3 text-sm font-medium text-accent hover:bg-accent/[0.08]"
-                  >
-                    {t("dashboard.profile.setPin")}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <Card
-              title={t("dashboard.profile.security")}
-              description={t("dashboard.profile.securityDesc")}
-            >
+          {/* ---------- Sécurité du propriétaire ---------- */}
+          {isOwner && (
+            <Section id="security" title={t("dashboard.profile.security")}>
               <Row
                 icon={ShieldCheck}
-                warn={!pinSet}
                 label={t("dashboard.profile.pinTitle")}
-                value={
-                  pinSet ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Check size={16} className="text-[#146c2e]" />
-                      {t("dashboard.profile.pinConfigured")}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 text-[#b06000]">
-                      <X size={16} />
-                      {t("dashboard.profile.pinNotConfigured")}
-                    </span>
-                  )
-                }
+                meta={pinSet ? t("dashboard.profile.pinDescSet") : t("dashboard.profile.pinDescNotSet")}
+                value={pinSet ? t("dashboard.profile.changePin") : t("dashboard.profile.setPin")}
+                tone={pinSet ? "accent" : "danger"}
                 open={editing === "pin"}
                 onToggle={() => toggle("pin")}
               >
                 <form onSubmit={onSavePin} className="space-y-4">
-                  <p className="text-sm text-[#444746]">
-                    {pinSet
-                      ? t("dashboard.profile.pinDescSet")
-                      : t("dashboard.profile.pinDescNotSet")}
-                  </p>
                   {pinSet && (
                     <PinField
                       id="current_pin"
@@ -676,9 +593,7 @@ export function ProfilePage() {
 
                   {pinMismatch && <ErrorText>{t("dashboard.profile.pinMismatch")}</ErrorText>}
                   {pinMutation.isError && (
-                    <ErrorText>
-                      {errorText(pinMutation.error, t("dashboard.profile.updateError"))}
-                    </ErrorText>
+                    <ErrorText>{errorText(pinMutation.error, t("dashboard.profile.updateError"))}</ErrorText>
                   )}
 
                   <div className="flex justify-end gap-2">
@@ -687,9 +602,7 @@ export function ProfilePage() {
                     </Button>
                     <Button
                       pending={pinMutation.isPending}
-                      pendingLabel={
-                        pinSet ? t("dashboard.profile.changingPin") : t("dashboard.profile.settingPin")
-                      }
+                      pendingLabel={pinSet ? t("dashboard.profile.changingPin") : t("dashboard.profile.settingPin")}
                     >
                       {pinSet ? t("dashboard.profile.changePin") : t("dashboard.profile.setPin")}
                     </Button>
@@ -700,7 +613,8 @@ export function ProfilePage() {
               <Row
                 icon={KeyRound}
                 label={t("dashboard.profile.password")}
-                value={<span className="tracking-widest">••••••••</span>}
+                value={t("dashboard.profile.edit")}
+                tone="accent"
                 open={editing === "password"}
                 onToggle={() => toggle("password")}
               >
@@ -724,38 +638,44 @@ export function ProfilePage() {
                     onValue={(new_password) => setPw((f) => ({ ...f, new_password }))}
                   />
 
-                  {changePassword.isError && (
-                    <ErrorText>{t("dashboard.profile.passwordError")}</ErrorText>
-                  )}
+                  {changePassword.isError && <ErrorText>{t("dashboard.profile.passwordError")}</ErrorText>}
 
                   <div className="flex justify-end gap-2">
                     <Button type="button" variant="text" onClick={close}>
                       {t("dashboard.profile.cancel")}
                     </Button>
-                    <Button
-                      pending={changePassword.isPending}
-                      pendingLabel={t("dashboard.profile.changingPassword")}
-                    >
+                    <Button pending={changePassword.isPending} pendingLabel={t("dashboard.profile.changingPassword")}>
                       {t("dashboard.profile.changePasswordSubmit")}
                     </Button>
                   </div>
                 </form>
               </Row>
-            </Card>
-          </>
-        )}
+            </Section>
+          )}
+
+          {/* ---------- Équipe ---------- */}
+          {canTeam && (
+            <section id="team" className="scroll-mt-6">
+              <h2 className="mb-3 text-[16.5px] font-bold tracking-[-0.01em] text-[#0F1222]">
+                {t("dashboard.profile.team")}
+              </h2>
+              <TeamSettings onToast={setToast} />
+            </section>
+          )}
+        </div>
       </div>
 
       {/* ---------- Snackbar ---------- */}
       {toast && (
         <div
           role="status"
-          className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-md bg-[#303030] py-3 pl-4 pr-2 text-sm text-[#f2f2f2] shadow-pop sm:left-6 sm:translate-x-0"
+          className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-2xl bg-[#0F1222] py-2.5 ps-4 pe-2 text-sm font-semibold text-white shadow-[0_12px_32px_rgba(15,18,34,0.3)] sm:left-auto sm:right-6 sm:translate-x-0"
         >
           {toast}
           <button
             type="button"
             onClick={() => setToast(null)}
+            aria-label={t("dashboard.profile.cancel")}
             className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/10"
           >
             <X size={16} />

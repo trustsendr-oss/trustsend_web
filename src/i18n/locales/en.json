@@ -353,7 +353,7 @@
     "logout": "Log out",
     "loggingOut": "Logging out…",
     "searchPlaceholder": "Search a product, a setting...",
-    "liveMode": "Live Mode",
+    "liveMode": "Live mode",
     "activity": "Activity",
     "announcements": "Announcements",
     "account": "Account",
@@ -378,39 +378,21 @@
       "swap": "Swap",
       "cards": "Cards",
       "developers": "Developers",
+      "general": "General",
       "apiKeys": "API Keys",
       "webhooks": "Webhooks",
       "merchantPayments": "Merchant payments"
     },
     "overview": {
       "greeting": "Hello, {{name}}!",
-      "yourBusiness": "your business",
       "balanceLabel": "Available balance",
       "balanceError": "Couldn't load the balance.",
-      "noWallet": "No active wallet.",
-      "addOne": "Add one",
       "addWallet": "Add a wallet",
       "deposit": "Deposit",
       "withdraw": "Withdraw",
-      "keyUpdates": "Key updates",
-      "keyUpdate1Title": "Verify your business information",
-      "keyUpdate1Desc": "Up-to-date information speeds up your settlements.",
-      "keyUpdate2Title": "Webhooks available",
-      "keyUpdate2Desc": "Receive your events in real time instead of polling the API.",
-      "keyUpdate3Title": "Self-service API keys",
-      "keyUpdate3Desc": "Generate and revoke your keys directly from the dashboard.",
-      "prev": "Previous",
-      "next": "Next",
-      "paymentsOverview": "Payments overview",
       "last30days": "Last 30 days",
       "overviewError": "Couldn't load the overview.",
-      "successfulDeposits": "Successful deposits",
-      "successfulWithdrawals": "Successful withdrawals",
-      "outOf": "out of {{total}}",
-      "depositSuccessRate": "Deposit success rate",
-      "withdrawalSuccessRate": "Withdrawal success rate",
       "recentTransactions": "Recent transactions",
-      "seeAll": "See all",
       "transactionsError": "Couldn't load the transactions.",
       "noTransactions": "No transactions yet.",
       "kycOnboarding": {
@@ -469,6 +451,42 @@
             "issuing": "Virtual cards"
           }
         }
+      },
+      "bento": {
+        "showBalance": "Show balance",
+        "hideBalance": "Hide balance",
+        "performance": "Success rate",
+        "balanceHiddenSr": "Balance hidden",
+        "deposits": "Deposits",
+        "payouts": "Withdrawals",
+        "completedOutOf_one": "{{count}} succeeded out of {{total}}",
+        "completedOutOf_other": "{{count}} succeeded out of {{total}}",
+        "failedCount_one": "{{count}} failure",
+        "failedCount_other": "{{count}} failures",
+        "noActivity": "No activity in this period"
+      },
+      "greetingNoName": "Hello!",
+      "balanceMain": "Primary wallet balance",
+      "retry": "Try again",
+      "seeHistory": "View history",
+      "noWalletYet": "You don't have a wallet yet.",
+      "noTransactionsHint": "Your deposits, withdrawals and exchanges will appear here.",
+      "swap": "Exchange",
+      "home": {
+        "payments": "Payments",
+        "history": "History",
+        "verified": "Verified account",
+        "account": "{{currency}} account",
+        "myAccounts": "My accounts",
+        "openAccount": "Open an account",
+        "frozen": "Frozen",
+        "shortcuts": "Shortcuts"
+      },
+      "stats": {
+        "deposits": "Successful deposits",
+        "payouts": "Successful withdrawals",
+        "pending": "Pending operations",
+        "period": "Last 30 days"
       }
     },
     "transactions": {
@@ -492,7 +510,8 @@
         "completed": "Completed",
         "failed": "Failed",
         "pending": "Pending",
-        "initiated": "Initiated"
+        "initiated": "Initiated",
+        "processing": "Processing"
       },
       "types": {
         "mobile_money_deposit": "Mobile Money deposit",
@@ -693,6 +712,11 @@
         "cancel": "Cancel",
         "invalidAmount": "Enter an amount greater than zero.",
         "success": "{{amount}} added to your wallet."
+      },
+      "status": {
+        "active": "Active",
+        "frozen": "Frozen",
+        "inactive": "Inactive"
       }
     },
     "addWallet": {
@@ -972,7 +996,11 @@
       "memberPinSet": "Personal PIN set",
       "memberPinNotSet": "Personal PIN not set",
       "memberCredentialsNote": "Your password and PIN are those of your Reemite account: change them from the Reemite app. The business PIN stays with its main account.",
-      "team": "Team"
+      "team": "Team",
+      "copyCode": "Copy business code",
+      "edit": "Edit",
+      "businessSection": "Business",
+      "codeHint": "Share this code to be identified on Reemite."
     },
     "sandboxMode": "Sandbox mode",
     "environmentMismatch": "Warning: this dashboard and the API are not in the same environment (sandbox / production). Do not perform any operation and contact support.",

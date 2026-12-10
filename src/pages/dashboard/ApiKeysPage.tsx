@@ -25,7 +25,7 @@ export function ApiKeysPage() {
     <div>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold text-ink">{t("dashboard.apiKeys.title")}</h1>
+          <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.025em] text-ink sm:text-[28px]">{t("dashboard.apiKeys.title")}</h1>
           <p className="mt-1 text-muted">
             {t("dashboard.apiKeys.subtitle")}
           </p>
@@ -34,7 +34,7 @@ export function ApiKeysPage() {
           onClick={() => create.mutate()}
           disabled={create.isPending}
           aria-busy={create.isPending || undefined}
-          className="inline-flex items-center gap-2 rounded bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-60"
         >
           {create.isPending ? (
             <Loader2 size={16} className="animate-spin" aria-hidden="true" />
@@ -49,7 +49,7 @@ export function ApiKeysPage() {
         <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm">
           <p className="font-semibold text-amber-800">{t("dashboard.apiKeys.sandboxTitle")}</p>
           <p className="mt-1 text-amber-800/80">{t("dashboard.apiKeys.sandboxDesc")}</p>
-          <code className="mt-3 block truncate rounded border border-amber-200 bg-white px-3.5 py-2.5 text-ink">
+          <code className="mt-3 block truncate rounded-xl border border-amber-200 bg-white px-3.5 py-2.5 text-ink">
             {SANDBOX_API_BASE_URL}
           </code>
         </div>
@@ -60,7 +60,7 @@ export function ApiKeysPage() {
           <p className="text-sm font-semibold text-amber-800">
             {t("dashboard.apiKeys.copyNotice")}
           </p>
-          <div className="mt-3 flex items-center gap-2 rounded border border-amber-200 bg-white px-3.5 py-2.5">
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-amber-200 bg-white px-3.5 py-2.5">
             <code className="flex-1 truncate text-sm text-ink">{create.data.api_key}</code>
             <button
               onClick={copyKey}

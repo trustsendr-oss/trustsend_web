@@ -44,7 +44,7 @@ export type TransactionType =
   | "business_plan_subscription"
   | "business_plan_maintenance_fee"
   | "sandbox_funding";
-export type TransactionStatus = "initiated" | "pending" | "completed" | "failed";
+export type TransactionStatus = "initiated" | "pending" | "processing" | "completed" | "failed";
 
 export interface Transaction {
   transaction_id: number;

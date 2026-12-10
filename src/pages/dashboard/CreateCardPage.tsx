@@ -85,7 +85,7 @@ export function CreateCardPage() {
         {t("dashboard.createCard.back")}
       </Link>
 
-      <h1 className="mt-3 font-display text-2xl font-bold text-ink">{t("dashboard.createCard.title")}</h1>
+      <h1 className="mt-3 text-[26px] leading-tight font-extrabold tracking-[-0.025em] text-ink sm:text-[28px]">{t("dashboard.createCard.title")}</h1>
       <p className="mt-1 text-muted">{t("dashboard.createCard.subtitle")}</p>
 
       {!wallet ? (
@@ -93,7 +93,7 @@ export function CreateCardPage() {
           <p className="text-sm text-muted">{t("dashboard.createCard.noUsdWallet")}</p>
           <Link
             to="/dashboard/wallet/new"
-            className="mt-4 inline-flex items-center gap-2 rounded bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
           >
             <Plus size={16} /> {t("dashboard.swap.addWallet")}
           </Link>
@@ -131,7 +131,7 @@ export function CreateCardPage() {
           </div>
 
           {create.isError && !pinModalOpen && (
-            <p className="mt-4 flex items-center gap-1.5 rounded border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+            <p className="mt-4 flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
               <AlertCircle size={15} /> {cardErrorMessage(create.error, t)}
             </p>
           )}
@@ -140,7 +140,7 @@ export function CreateCardPage() {
             <button
               type="button"
               onClick={() => setReviewing(false)}
-              className="rounded border border-surface-2 bg-white px-4 py-3 text-sm font-semibold text-ink transition-colors hover:border-ink"
+              className="rounded-full border border-surface-2 bg-white px-4 py-3 text-sm font-semibold text-ink transition-colors hover:border-ink"
             >
               {t("dashboard.createCard.edit")}
             </button>
@@ -151,7 +151,7 @@ export function CreateCardPage() {
                 create.reset();
                 setPinModalOpen(true);
               }}
-              className="flex-1 rounded bg-brand px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex-1 rounded-full bg-brand px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t("dashboard.createCard.confirm")}
             </button>
@@ -209,7 +209,7 @@ export function CreateCardPage() {
               {BRANDS.map((b) => (
                 <label
                   key={b.id}
-                  className={`flex cursor-pointer items-center gap-2.5 rounded border px-3.5 py-2.5 text-sm font-semibold text-ink transition-colors has-[:focus-visible]:border-brand ${
+                  className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm font-semibold text-ink transition-colors has-[:focus-visible]:border-brand ${
                     brand === b.id ? "border-brand" : "border-surface-2 hover:border-muted-2"
                   }`}
                 >
@@ -232,7 +232,7 @@ export function CreateCardPage() {
             type="button"
             disabled={!canContinue}
             onClick={() => setReviewing(true)}
-            className="mt-5 w-full rounded bg-brand px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-5 w-full rounded-full bg-brand px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t("dashboard.createCard.submit")}
           </button>

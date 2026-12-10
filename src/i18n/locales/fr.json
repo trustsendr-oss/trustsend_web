@@ -378,39 +378,21 @@
       "swap": "Échange",
       "cards": "Cartes",
       "developers": "Développeurs",
+      "general": "Général",
       "apiKeys": "Clés API",
       "webhooks": "Webhooks",
       "merchantPayments": "Paiements marchands"
     },
     "overview": {
       "greeting": "Bonjour, {{name}} !",
-      "yourBusiness": "votre business",
       "balanceLabel": "Solde disponible",
       "balanceError": "Impossible de charger le solde.",
-      "noWallet": "Aucun portefeuille actif.",
-      "addOne": "En ajouter un",
       "addWallet": "Ajouter un portefeuille",
       "deposit": "Déposer",
       "withdraw": "Retirer",
-      "keyUpdates": "Actualités clés",
-      "keyUpdate1Title": "Vérifiez vos informations business",
-      "keyUpdate1Desc": "Des informations à jour accélèrent vos règlements.",
-      "keyUpdate2Title": "Webhooks disponibles",
-      "keyUpdate2Desc": "Recevez vos événements en temps réel plutôt que de sonder l'API.",
-      "keyUpdate3Title": "Clés API en libre-service",
-      "keyUpdate3Desc": "Générez et révoquez vos clés directement depuis le dashboard.",
-      "prev": "Précédent",
-      "next": "Suivant",
-      "paymentsOverview": "Aperçu des paiements",
       "last30days": "30 derniers jours",
       "overviewError": "Impossible de charger l'aperçu.",
-      "successfulDeposits": "Dépôts réussis",
-      "successfulWithdrawals": "Retraits réussis",
-      "outOf": "sur {{total}}",
-      "depositSuccessRate": "Taux de réussite dépôts",
-      "withdrawalSuccessRate": "Taux de réussite retraits",
       "recentTransactions": "Transactions récentes",
-      "seeAll": "Tout voir",
       "transactionsError": "Impossible de charger les transactions.",
       "noTransactions": "Aucune transaction pour le moment.",
       "kycOnboarding": {
@@ -469,6 +451,42 @@
             "issuing": "Cartes virtuelles"
           }
         }
+      },
+      "bento": {
+        "showBalance": "Afficher le solde",
+        "hideBalance": "Masquer le solde",
+        "performance": "Taux de réussite",
+        "balanceHiddenSr": "Solde masqué",
+        "deposits": "Dépôts",
+        "payouts": "Retraits",
+        "completedOutOf_one": "{{count}} réussi sur {{total}}",
+        "completedOutOf_other": "{{count}} réussis sur {{total}}",
+        "failedCount_one": "{{count}} échec",
+        "failedCount_other": "{{count}} échecs",
+        "noActivity": "Aucune opération sur la période"
+      },
+      "greetingNoName": "Bonjour !",
+      "balanceMain": "Solde du portefeuille principal",
+      "retry": "Réessayer",
+      "seeHistory": "Voir l'historique",
+      "noWalletYet": "Vous n'avez pas encore de portefeuille.",
+      "noTransactionsHint": "Vos dépôts, retraits et échanges apparaîtront ici.",
+      "swap": "Échanger",
+      "home": {
+        "payments": "Paiements",
+        "history": "Historique",
+        "verified": "Compte vérifié",
+        "account": "Compte {{currency}}",
+        "myAccounts": "Mes comptes",
+        "openAccount": "Ouvrir un compte",
+        "frozen": "Gelé",
+        "shortcuts": "Raccourcis"
+      },
+      "stats": {
+        "deposits": "Dépôts réussis",
+        "payouts": "Retraits réussis",
+        "pending": "Opérations en attente",
+        "period": "30 derniers jours"
       }
     },
     "transactions": {
@@ -492,7 +510,8 @@
         "completed": "Complété",
         "failed": "Échoué",
         "pending": "En attente",
-        "initiated": "Initié"
+        "initiated": "Initié",
+        "processing": "En cours"
       },
       "types": {
         "mobile_money_deposit": "Dépôt Mobile Money",
@@ -693,6 +712,11 @@
         "cancel": "Annuler",
         "invalidAmount": "Saisissez un montant supérieur à zéro.",
         "success": "{{amount}} crédités sur votre portefeuille."
+      },
+      "status": {
+        "active": "Actif",
+        "frozen": "Gelé",
+        "inactive": "Inactif"
       }
     },
     "addWallet": {
@@ -972,7 +996,11 @@
       "memberPinSet": "PIN personnel configuré",
       "memberPinNotSet": "PIN personnel non configuré",
       "memberCredentialsNote": "Votre mot de passe et votre PIN sont ceux de votre compte Reemite : modifiez-les depuis l'application Reemite. Le PIN de l'entreprise reste réservé à son compte principal.",
-      "team": "Équipe"
+      "team": "Équipe",
+      "copyCode": "Copier le code business",
+      "edit": "Modifier",
+      "businessSection": "Entreprise",
+      "codeHint": "Partagez ce code pour être identifié sur Reemite."
     },
     "sandboxMode": "Mode Sandbox",
     "environmentMismatch": "Attention : cet espace et l'API ne sont pas dans le même environnement (sandbox / production). N'effectuez aucune opération et contactez le support.",
