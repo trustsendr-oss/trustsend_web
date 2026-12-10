@@ -8,6 +8,7 @@ import { VirtualCards } from "./pages/VirtualCards";
 import { Crypto } from "./pages/Crypto";
 import { Merchant } from "./pages/Merchant";
 import { Login } from "./pages/Login";
+import { ForgotPassword } from "./pages/ForgotPassword";
 import { Signup } from "./pages/Signup";
 import { Invitation } from "./pages/Invitation";
 import { RequireAuth } from "./components/RequireAuth";
@@ -87,6 +88,7 @@ function App() {
         {showBusinessRoutes ? (
           <>
             <Route path="/login" element={<Login />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/invitation" element={<Invitation />} />
             <Route
