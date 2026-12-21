@@ -38,6 +38,7 @@ export function Nav() {
   const { t, i18n } = useTranslation();
   const currentLanguage = languageForLocale(i18n.language);
   const { navLinks, navMegaMenus } = useContent();
+  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
@@ -84,6 +85,13 @@ export function Nav() {
     i18n.changeLanguage(lng);
   };
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   // Fermer le menu mobile avec Échap, et bloquer le scroll de fond
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -112,9 +120,14 @@ export function Nav() {
     closeTimer.current = setTimeout(() => setActiveMenu(null), 150);
   };
 
+  const solid = scrolled || open || activeMenu !== null;
+
   return (
     <header
-      className="fixed inset-x-0 top-0 z-50 border-b border-surface-2 bg-white shadow-sm"
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${solid
+        ? "border-b border-surface-2/80 bg-white/85 backdrop-blur-md supports-[backdrop-filter]:bg-white/70"
+        : "border-b border-transparent bg-transparent"
+        }`}
       onMouseLeave={scheduleClose}
     >
       <AnimatePresence>
@@ -184,14 +197,14 @@ export function Nav() {
         <nav
           className="
             hidden min-w-0 items-center justify-center
-            gap-3 overflow-hidden
+            gap-4 overflow-hidden
             px-2
             xl:flex
-            2xl:gap-4
+            2xl:gap-7
           "
           aria-label="Main navigation"
         >
-          <div className="flex min-w-0 max-w-full items-center justify-center gap-3 2xl:gap-4">
+          <div className="flex min-w-0 max-w-full items-center justify-center gap-4 2xl:gap-7">
             {navLinks.map((link) => {
               const menu = navMegaMenus[link.label];
               const isActive = activeMenu === link.label;
@@ -208,10 +221,9 @@ export function Nav() {
                   }}
                   onFocus={() => menu && setActiveMenu(link.label)}
                   className="
-                    main-nav-link
                     group relative flex shrink-0 items-center gap-1
                     whitespace-nowrap py-2
-                    text-sm font-bold text-muted-2 2xl:text-base
+                    text-sm font-medium text-muted-2
                     transition-colors
                     hover:text-ink
                     focus-visible:text-ink
@@ -250,10 +262,9 @@ export function Nav() {
               aria-expanded={langOpen}
               aria-haspopup="menu"
               className="
-                main-nav-language
                 flex items-center gap-1 rounded-full
                 px-2 py-2
-                text-sm font-bold text-muted-2
+                text-sm font-medium text-muted-2
                 transition-colors
                 hover:bg-surface hover:text-ink
               "
@@ -278,7 +289,7 @@ export function Nav() {
                 >
                   <button
                     onClick={() => switchLang("fr")}
-                    className={`block w-full px-3 py-2 text-left text-sm font-semibold hover:bg-surface ${i18n.language.startsWith("fr")
+                    className={`block w-full px-3 py-2 text-left text-sm font-medium hover:bg-surface ${i18n.language.startsWith("fr")
                         ? "text-brand"
                         : "text-ink"
                       }`}
@@ -288,7 +299,7 @@ export function Nav() {
 
                   <button
                     onClick={() => switchLang("en")}
-                    className={`block w-full px-3 py-2 text-left text-sm font-semibold hover:bg-surface ${i18n.language.startsWith("en")
+                    className={`block w-full px-3 py-2 text-left text-sm font-medium hover:bg-surface ${i18n.language.startsWith("en")
                         ? "text-brand"
                         : "text-ink"
                       }`}
@@ -297,13 +308,13 @@ export function Nav() {
                   </button>
                   <button
                     onClick={() => switchLang("ln")}
-                    className={`block w-full px-3 py-2 text-left text-sm font-semibold hover:bg-surface ${i18n.language.startsWith("ln") ? "text-brand" : "text-ink"}`}
+                    className={`block w-full px-3 py-2 text-left text-sm font-medium hover:bg-surface ${i18n.language.startsWith("ln") ? "text-brand" : "text-ink"}`}
                   >
                     <span className="flex items-center gap-2"><LanguageFlag language="ln" /> Lingála</span>
                   </button>
                   <button
                     onClick={() => switchLang("sw")}
-                    className={`block w-full px-3 py-2 text-left text-sm font-semibold hover:bg-surface ${i18n.language.startsWith("sw") ? "text-brand" : "text-ink"}`}
+                    className={`block w-full px-3 py-2 text-left text-sm font-medium hover:bg-surface ${i18n.language.startsWith("sw") ? "text-brand" : "text-ink"}`}
                   >
                     <span className="flex items-center gap-2"><LanguageFlag language="sw" /> Kiswahili</span>
                   </button>
@@ -322,10 +333,9 @@ export function Nav() {
           <AuthLink
             to="/login"
             className="
-              main-nav-action
               hidden shrink-0 whitespace-nowrap sm:inline-flex
               rounded-full px-2.5 py-2
-              text-xs font-bold text-ink
+              text-xs font-semibold text-ink
               transition-colors hover:text-brand
               sm:px-3 sm:text-sm
             "
@@ -337,11 +347,10 @@ export function Nav() {
           <AuthLink
             to="/signup"
             className="
-              main-nav-action
               group flex shrink-0 items-center gap-1
               whitespace-nowrap rounded-lg
               bg-accent px-2.5 py-2
-              text-xs font-bold text-white
+              text-xs font-semibold text-white
               transition-colors hover:bg-brand-dark
               sm:gap-1.5 sm:px-4 sm:py-2.5 sm:text-sm
             "

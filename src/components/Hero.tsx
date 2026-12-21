@@ -1,28 +1,28 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  MonitorSmartphone,
-  Pause,
-  Play,
-} from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 import { useContent } from "../hooks/useContent";
 import { Reveal } from "./Reveal";
-import { businessUrl } from "../lib/domains";
 import heroAsset from "../assets/hero.png";
 import patternAsset from "../assets/Group.png";
 import bgAsset from "../assets/hero_woman.webp";
 import bgAsset2 from "../assets/bg_2.png";
 
-const SLIDE_COUNT = 3;
+const SLIDE_COUNT = 2;
 const SLIDE_INTERVAL = 8000;
 
-const PLAY_STORE_URL =
-  "https://play.google.com/store/apps/details?id=com.reemite.app&pcampaignid=web_share";
+// TODO: remplacer par les liens réels des stores
+const APP_STORE_URL = "#";
+const PLAY_STORE_URL = "#";
+
+function AppleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden>
+      <path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.54 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.3-3.52ZM14.2 6.13c.6-.74 1.01-1.75.9-2.77-.87.04-1.93.58-2.55 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.97-.49 2.57-1.21Z" />
+    </svg>
+  );
+}
 
 function PlayIcon() {
   return (
@@ -42,39 +42,25 @@ export function Hero() {
   const [slide, setSlide] = useState(0);
   const [capIndex, setCapIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [isPointerOver, setIsPointerOver] = useState(false);
-  const [isFocusWithin, setIsFocusWithin] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updatePreference = () => setPrefersReducedMotion(mediaQuery.matches);
-    updatePreference();
-    mediaQuery.addEventListener("change", updatePreference);
-
-    return () => mediaQuery.removeEventListener("change", updatePreference);
-  }, []);
-
-  useEffect(() => {
-    if (prefersReducedMotion) return;
-
     const t = setInterval(() => {
       setCapIndex((i) => (i + 1) % heroCapabilities.length);
     }, 2600);
 
     return () => clearInterval(t);
-  }, [heroCapabilities.length, prefersReducedMotion]);
+  }, []);
 
   // Défilement automatique des slides, relancé à chaque navigation manuelle
   useEffect(() => {
-    if (paused || isPointerOver || isFocusWithin || prefersReducedMotion) return;
+    if (paused) return;
 
-    const t = window.setInterval(() => {
+    const t = setInterval(() => {
       setSlide((s) => (s + 1) % SLIDE_COUNT);
     }, SLIDE_INTERVAL);
 
-    return () => window.clearInterval(t);
-  }, [slide, paused, isPointerOver, isFocusWithin, prefersReducedMotion]);
+    return () => clearInterval(t);
+  }, [slide, paused]);
 
   const prevSlide = () =>
     setSlide((s) => (s - 1 + SLIDE_COUNT) % SLIDE_COUNT);
@@ -84,40 +70,31 @@ export function Hero() {
 
   return (
     <section
-      role="region"
-      aria-roledescription="carousel"
-      aria-label={t("hero.carouselLabel")}
-      className="relative overflow-hidden bg-[#020D30] pt-16 pb-12 sm:pt-28 sm:pb-14 lg:pt-30 lg:pb-16"
-      onMouseEnter={() => setIsPointerOver(true)}
-      onMouseLeave={() => setIsPointerOver(false)}
-      onFocusCapture={() => setIsFocusWithin(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          setIsFocusWithin(false);
-        }
-      }}
+      className="relative overflow-hidden pt-16 pb-12 sm:pt-28 sm:pb-14 lg:pt-30 lg:pb-16"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
     >
       {/* Navigation gauche */}
       <button
-        type="button"
         onClick={prevSlide}
         aria-label={t("hero.slidePrev")}
-        className="hidden lg:flex absolute left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full bg-white shadow-card text-muted-2 transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="hidden lg:flex absolute left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full bg-white shadow-card text-muted-2 hover:text-brand transition-colors"
       >
         <ChevronLeft size={18} />
       </button>
 
       {/* Navigation droite */}
       <button
-        type="button"
         onClick={nextSlide}
         aria-label={t("hero.slideNext")}
-        className="hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full bg-white shadow-card text-muted-2 transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full bg-white shadow-card text-muted-2 hover:text-brand transition-colors"
       >
         <ChevronRight size={18} />
       </button>
 
-      <div className="relative mx-auto max-w-7xl px-5 pt-8 sm:px-8 sm:pt-0 lg:px-10">
+      <div className="relative mx-auto max-w-7xl px-5 pt-8 sm:px-8 sm:pt-0 lg:px-10 bg-[#020D30]">
         {/* Illustration décorative */}
         <img
           src={heroAsset}
@@ -141,14 +118,11 @@ export function Hero() {
           {slide === 0 ? (
             <motion.div
               key="capability-slide"
-              role="group"
-              aria-roledescription={t("hero.slideRole")}
-              aria-label={t("hero.slideLabel", { current: 1, total: SLIDE_COUNT })}
               initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -24 }}
               transition={{
-                duration: prefersReducedMotion ? 0 : 0.35,
+                duration: 0.35,
                 ease: [0.16, 1, 0.3, 1],
               }}
               className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16"
@@ -173,15 +147,17 @@ export function Hero() {
                 <Reveal delay={0.2}>
                   <div className="mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
                     <a
-                      href={businessUrl("/signup")}
+                      href={APP_STORE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-accent px-3 py-2.5 sm:justify-start sm:gap-3 sm:px-5 text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-accent/90"
                     >
-                      <MonitorSmartphone size={24} aria-hidden="true" />
+                      <AppleIcon />
                       <span className="flex flex-col text-left leading-tight">
                         <span className="text-[10px] font-medium uppercase tracking-wide text-white/80">
-                          {t("nav.signup")}
+                          {t("hero.downloadOn")}
                         </span>
-                        <span className="font-semibold">Web</span>
+                        <span className="font-semibold">App Store</span>
                       </span>
                     </a>
 
@@ -235,18 +211,17 @@ export function Hero() {
                     key={capIndex}
                     src={bgAsset}
                     alt="Aperçu de l'application Reemite"
-                    className="mx-auto aspect-[5/4] w-full select-none object-contain lg:scale-125 lg:h-[60vh]"
+                    className="mx-auto hidden lg:block aspect-[5/4] w-full select-none object-contain lg:scale-125 lg:h-[60vh]"
                   />
 
                   {/* Indicateurs */}
                   <div className="mt-6 flex justify-center gap-2 sm:mt-8">
                     {heroCapabilities.map((s, i) => (
                       <button
-                        type="button"
                         key={s.label}
                         onClick={() => setCapIndex(i)}
                         aria-label={t("hero.showLabel", { label: s.label })}
-                        className={`h-2 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                        className={`h-2 rounded-full transition-all duration-300 ${
                           i === capIndex
                             ? "w-7 bg-accent"
                             : "w-2 bg-white/25"
@@ -257,20 +232,17 @@ export function Hero() {
                 </div>
               </Reveal>
             </motion.div>
-          ) : slide === 1 ? (
+          ) : (
             /* =========================================================
                 SLIDE 2 — SPOTLIGHT
             ========================================================= */
             <motion.div
               key="spotlight-slide"
-              role="group"
-              aria-roledescription={t("hero.slideRole")}
-              aria-label={t("hero.slideLabel", { current: 2, total: SLIDE_COUNT })}
               initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -24 }}
+              exit={{ opacity: 1, x: -24 }}
               transition={{
-                duration: prefersReducedMotion ? 0 : 0.35,
+                duration: 0.35,
                 ease: [0.16, 1, 0.3, 1],
               }}
               className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16"
@@ -295,7 +267,7 @@ export function Hero() {
                 <Reveal delay={0.2}>
                   <div className="mt-8 flex flex-wrap items-center gap-5">
                     <a
-                      href={businessUrl("/signup")}
+                      href="#"
                       className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-white shadow-soft transition-colors hover:bg-accent/90"
                     >
                       {t("hero.ctaSignupNow")}
@@ -303,7 +275,7 @@ export function Hero() {
                     </a>
 
                     <a
-                      href="/paiement-marchand"
+                      href="#"
                       className="font-semibold text-white transition-colors hover:text-accent-light"
                     >
                       {t("hero.ctaLearnMore")}
@@ -324,106 +296,13 @@ export function Hero() {
                   <img
                     src={bgAsset2}
                     alt="Reemite : paiements, cartes et mobile money en Afrique"
-                    className="mx-auto aspect-[5/4] w-full select-none object-contain lg:scale-125 lg:h-[60vh]"
+                    className="mx-auto hidden lg:block  aspect-[5/4] w-full select-none object-contain lg:scale-125 lg:h-[60vh]"
                   />
                 </div>
               </Reveal>
             </motion.div>
-          ) : (
-            <motion.div
-              key="app-download-slide"
-              role="group"
-              aria-roledescription={t("hero.slideRole")}
-              aria-label={t("hero.slideLabel", { current: 3, total: SLIDE_COUNT })}
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -24 }}
-              transition={{
-                duration: prefersReducedMotion ? 0 : 0.35,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="grid items-center gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-16"
-            >
-              <div className="max-w-xl">
-                <Reveal>
-                  <h2 className="font-display text-[1.95rem] font-bold leading-[1.12] tracking-tight text-balance text-white sm:text-4xl lg:text-[2.6rem]">
-                    {t("hero.appHeadline")}
-                  </h2>
-                </Reveal>
-
-                <Reveal delay={0.1}>
-                  <p className="mt-5 max-w-lg text-base leading-relaxed text-white/70 sm:text-lg">
-                    {t("hero.appSubtext")}
-                  </p>
-                </Reveal>
-
-                <Reveal delay={0.2}>
-                  <a
-                    href={PLAY_STORE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-8 inline-flex items-center gap-2.5 rounded-xl bg-accent px-5 py-3 text-white shadow-soft transition-colors hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  >
-                    <PlayIcon />
-                    <span className="flex flex-col text-left leading-tight">
-                      <span className="text-[10px] font-medium uppercase tracking-wide text-white/80">
-                        {t("hero.getItOn")}
-                      </span>
-                      <span className="font-semibold">Google Play</span>
-                    </span>
-                  </a>
-                </Reveal>
-              </div>
-
-              <Reveal delay={0.15}>
-                <img
-                  src="/assets/images/reemite-phones-cutout.png"
-                  alt={t("hero.appImageAlt")}
-                  className="mx-auto aspect-[6/7] w-full max-w-[460px] select-none object-contain"
-                  loading="lazy"
-                />
-              </Reveal>
-            </motion.div>
           )}
         </AnimatePresence>
-        <div
-          className="mt-6 flex items-center justify-center gap-2"
-          role="group"
-          aria-label={t("hero.slideNavigation")}
-        >
-          {Array.from({ length: SLIDE_COUNT }, (_, index) => (
-            <button
-              key={index}
-              type="button"
-              onClick={() => setSlide(index)}
-              aria-label={t("hero.goToSlide", { number: index + 1 })}
-              aria-current={slide === index ? "true" : undefined}
-              className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              <span
-                aria-hidden="true"
-                className={`h-2.5 rounded-full transition-all duration-300 ${
-                  slide === index ? "w-7 bg-accent-light" : "w-2.5 bg-white/40"
-                }`}
-              />
-            </button>
-          ))}
-          {!prefersReducedMotion && (
-            <button
-              type="button"
-              onClick={() => setPaused((isPaused) => !isPaused)}
-              aria-label={t(paused ? "hero.resumeRotation" : "hero.pauseRotation")}
-              aria-pressed={paused}
-              className="ml-1 flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              {paused ? (
-                <Play size={18} aria-hidden="true" />
-              ) : (
-                <Pause size={18} aria-hidden="true" />
-              )}
-            </button>
-          )}
-        </div>
 
           {/* =========================================================
               RECOMMENDATIONS
@@ -434,21 +313,13 @@ export function Hero() {
                 {t("hero.whatToDo")}
               </span>
               <div className="-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0">
-                {recommendationChips.map((c, i) => (
-                  <Link
+                {recommendationChips.map((c) => (
+                  <button
                     key={c}
-                    to={[
-                      "/transferts-internationaux",
-                      "/agents",
-                      "/cartes-virtuelles",
-                      "/#solution-epargne-bgame",
-                      "/cryptomonnaies",
-                      "/#solution-epargne-bgame",
-                    ][i] ?? "/contact"}
                     className="shrink-0 whitespace-nowrap rounded-full bg-surface px-3 py-1.5 text-xs font-medium text-ink/80 transition-colors hover:bg-brand-light hover:text-brand"
                   >
                     {c}
-                  </Link>
+                  </button>
                 ))}
               </div>
             </div>
