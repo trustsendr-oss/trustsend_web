@@ -2,14 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Activity,
   ArrowDownToLine,
   ArrowLeftRight,
   ArrowRight,
   ArrowUpFromLine,
   Bell,
   ChevronDown,
-  CircleUserRound,
   CreditCard,
   FlaskConical,
   Home,
