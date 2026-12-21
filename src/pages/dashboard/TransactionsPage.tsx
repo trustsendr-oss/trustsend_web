@@ -110,7 +110,7 @@ export function TransactionsPage() {
 
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold text-ink">{t("dashboard.transactions.title")}</h1>
+      <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.025em] text-ink sm:text-[28px]">{t("dashboard.transactions.title")}</h1>
       <p className="mt-1 text-muted">{t("dashboard.transactions.subtitle")}</p>
 
       <div className="mt-6 overflow-hidden rounded-2xl border border-surface-2 bg-white shadow-card">

@@ -23,6 +23,8 @@
   --font-mono: "Fragment Mono", ui-monospace, monospace;
   --font-signature: "Caveat", cursive;
   --font-serif: "Fraunces", "Georgia", serif;
+  /* Police de marque de l'app mobile Reemite, reprise sur l'accueil du dashboard. */
+  --font-jakarta: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
   --shadow-soft: 0px 12px 16px -4px rgba(8, 13, 41, 0.08);
   --shadow-card: 0px 2px 16px rgba(25, 40, 57, 0.09);
@@ -280,4 +282,30 @@ textarea {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/*
+ * Design system du dashboard business : les jetons de l'app mobile Reemite (bleu nuit #1E1872,
+ * lavande #EEEDFB, encre #0F1222, Plus Jakarta Sans). Les pages du dashboard utilisent les
+ * mêmes utilitaires que le site (text-ink, bg-brand, border-surface-2…) : on les redéfinit ici,
+ * sous la coquille du dashboard, pour que toutes les pages suivent sans dupliquer de classes.
+ */
+.dashboard-theme {
+  --color-brand: #1e1872;
+  --color-brand-dark: #2a2390;
+  --color-brand-light: #eeedfb;
+  --color-link: #1e1872;
+  --color-accent: #1e1872;
+  --color-ink: #0f1222;
+  --color-muted: #5c5f6e;
+  --color-muted-2: #6b6e7b;
+  --color-surface: #f7f7fa;
+  --color-surface-2: #e9e9ef;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --radius-2xl: 1.25rem;
+  --shadow-card: 0 1px 2px rgba(15, 18, 34, 0.04), 0 4px 12px rgba(15, 18, 34, 0.04);
+  --shadow-pop: 0 12px 32px rgba(15, 18, 34, 0.12);
+  font-family: var(--font-sans);
+  color: var(--color-ink);
 }

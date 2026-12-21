@@ -33,8 +33,8 @@ export function TransactionRow({
       <button
         type="button"
         onClick={() => onSelect(tx)}
-        className={`flex w-full items-center gap-4 px-5 py-3.5 text-start transition-colors hover:bg-surface ${
-          selected ? "bg-brand-light/60" : ""
+        className={`flex w-full items-center gap-3 px-4 py-3.5 text-start transition-colors hover:bg-[#F7F7FA] focus-visible:bg-[#F7F7FA] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1E1872] sm:gap-4 sm:px-5 ${
+          selected ? "bg-[#EEEDFB]/70" : ""
         }`}
       >
         <span className="relative shrink-0">
@@ -46,18 +46,18 @@ export function TransactionRow({
           )}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-ink">
+          <p className="truncate text-sm font-semibold text-[#0F1222]">
             {t(`dashboard.transactions.types.${tx.type}`, { defaultValue: tx.type })}
           </p>
-          <p className="truncate text-xs text-muted">{subtitle}</p>
+          <p className="mt-0.5 truncate text-xs text-[#0F1222]/50">{subtitle}</p>
         </div>
-        <p className="hidden shrink-0 text-xs text-muted sm:block">{formatDateTime(tx.created_at)}</p>
+        <p className="hidden shrink-0 text-xs text-[#0F1222]/50 tabular-nums sm:block">{formatDateTime(tx.created_at)}</p>
         <div className="hidden shrink-0 sm:block">
           <TxStatusBadge status={tx.status} />
         </div>
-        <div className="w-32 shrink-0 text-end">
+        <div className="shrink-0 text-end sm:w-32">
           <p
-            className={`text-sm font-semibold tabular-nums ${txDirection(tx) === "in" ? "text-emerald-600" : "text-ink"}`}
+            className={`text-sm font-semibold tabular-nums ${txDirection(tx) === "in" ? "text-emerald-600" : "text-[#0F1222]"}`}
           >
             {signedAmount(tx) ?? "—"}
           </p>

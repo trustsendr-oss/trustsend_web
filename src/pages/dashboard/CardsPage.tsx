@@ -23,13 +23,13 @@ export function CardsPage() {
     <div>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold text-ink">{t("dashboard.cards.title")}</h1>
+          <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.025em] text-ink sm:text-[28px]">{t("dashboard.cards.title")}</h1>
           <p className="mt-1 text-muted">{t("dashboard.cards.subtitle")}</p>
         </div>
         {canMove && (
           <Link
             to="/dashboard/cards/new"
-            className="inline-flex items-center gap-2 rounded bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
+            className="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
           >
             <Plus size={16} />
             {t("dashboard.cards.create")}
@@ -67,7 +67,7 @@ export function CardsPage() {
               <p className="mt-4 text-sm text-muted">
                 {c.brand} · {c.masked ?? t("dashboard.cards.pendingMask")}
               </p>
-              <p className="mt-1 font-display text-2xl font-bold text-ink">
+              <p className="mt-1 text-[26px] leading-tight font-extrabold tracking-[-0.025em] text-ink sm:text-[28px]">
                 {formatMinorUnits(c.balance, c.currency_code)}
               </p>
             </Link>

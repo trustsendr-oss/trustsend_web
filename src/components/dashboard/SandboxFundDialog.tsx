@@ -109,7 +109,7 @@ export function SandboxFundDialog({
           value={currency}
           disabled={fund.isPending}
           onChange={(e) => setCurrency(e.target.value)}
-          className="mt-1.5 h-11 w-full rounded border border-black/15 bg-white px-3 text-sm text-ink outline-none focus:border-accent"
+          className="mt-1.5 h-11 w-full rounded-xl border border-black/15 bg-white px-3 text-sm text-ink outline-none focus:border-accent"
         >
           {wallets.map((w) => (
             <option key={w.id} value={w.currency_code}>
@@ -132,18 +132,18 @@ export function SandboxFundDialog({
           aria-invalid={invalid || undefined}
           onChange={(e) => setAmount(e.target.value)}
           placeholder="1000"
-          className="mt-1.5 h-11 w-full rounded border border-black/15 px-3 text-sm text-ink outline-none focus:border-accent"
+          className="mt-1.5 h-11 w-full rounded-xl border border-black/15 px-3 text-sm text-ink outline-none focus:border-accent"
         />
 
         {errorMessage && (
-          <p role="alert" className="mt-4 flex items-center gap-1.5 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p role="alert" className="mt-4 flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle size={14} className="shrink-0" />
             {errorMessage}
           </p>
         )}
 
         {fund.isSuccess && fund.data && (
-          <p role="status" className="mt-4 flex items-center gap-1.5 rounded border border-accent-light bg-accent-light/40 px-3 py-2 text-sm text-ink">
+          <p role="status" className="mt-4 flex items-center gap-1.5 rounded-xl border border-accent-light bg-accent-light/40 px-3 py-2 text-sm text-ink">
             <CheckCircle2 size={14} className="shrink-0 text-accent" />
             {t("dashboard.wallet.fund.success", {
               amount: formatMinorUnits(fund.data.amount, fund.data.currency_code),
@@ -155,7 +155,7 @@ export function SandboxFundDialog({
           type="submit"
           disabled={fund.isPending || wallets.length === 0}
           aria-busy={fund.isPending || undefined}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded bg-brand px-6 py-3 font-semibold text-white shadow-soft transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 font-semibold text-white shadow-soft transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
           {fund.isPending ? (
             <ButtonSpinner label={t("dashboard.wallet.fund.submitting")} />

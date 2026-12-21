@@ -34,7 +34,7 @@ export function DepositPage() {
           <ArrowDownToLine size={20} />
         </span>
         <div className="min-w-0">
-          <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">{t("dashboard.deposit.title")}</h1>
+          <h1 className="text-[22px] leading-tight font-extrabold tracking-[-0.025em] text-ink sm:text-[28px]">{t("dashboard.deposit.title")}</h1>
           <p className="mt-0.5 text-sm text-muted sm:mt-1 sm:text-base">{t("dashboard.deposit.subtitle")}</p>
         </div>
       </div>

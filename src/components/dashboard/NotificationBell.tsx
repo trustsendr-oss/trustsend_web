@@ -46,11 +46,11 @@ export function NotificationBell() {
         onClick={() => setOpen((o) => !o)}
         aria-label={t("dashboard.notifications.title")}
         aria-expanded={open}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full text-muted-2 transition-colors hover:bg-surface hover:text-ink sm:flex"
+        className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#5C5F6E] transition-colors hover:bg-[#EEEDFB] hover:text-[#1E1872]"
       >
-        <Bell size={18} />
+        <Bell size={19} strokeWidth={1.75} />
         {unreadCount > 0 && (
-          <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-semibold leading-none text-white">
+          <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F4364C] px-1 text-[10px] font-bold leading-none text-white ring-2 ring-[#F3F3F6]">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}

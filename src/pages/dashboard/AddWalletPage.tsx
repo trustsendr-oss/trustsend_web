@@ -41,7 +41,7 @@ export function AddWalletPage() {
         {t("dashboard.addWallet.backToWallet")}
       </Link>
 
-      <h1 className="mt-3 font-display text-2xl font-bold text-ink">
+      <h1 className="mt-3 text-[26px] leading-tight font-extrabold tracking-[-0.025em] text-ink sm:text-[28px]">
         {t("dashboard.addWallet.title")}
       </h1>
       <p className="mt-1 text-muted">{t("dashboard.addWallet.subtitle")}</p>
@@ -90,7 +90,7 @@ export function AddWalletPage() {
       )}
 
       {createWallet.isError && (
-        <p className="mt-6 flex items-center gap-1.5 rounded border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+        <p className="mt-6 flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
           <AlertCircle size={15} /> {t("dashboard.addWallet.createError")}
         </p>
       )}
@@ -110,7 +110,7 @@ export function AddWalletPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("dashboard.addWallet.searchCurrency")}
-              className="w-full rounded border border-surface-2 bg-white py-2 pl-9 pr-3 text-sm text-ink outline-none transition-colors focus:border-brand"
+              className="w-full rounded-xl border border-surface-2 bg-white py-2 pl-9 pr-3 text-sm text-ink outline-none transition-colors focus:border-brand"
             />
           </label>
         </div>

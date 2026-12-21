@@ -24,7 +24,7 @@ export function NotificationsPage() {
 
   return (
     <div className="font-geist max-w-3xl">
-      <h1 className="font-display text-2xl font-bold text-ink">
+      <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.025em] text-ink sm:text-[28px]">
         {t("dashboard.notifications.title")}
       </h1>
       <p className="mt-1 text-muted">{t("dashboard.notifications.subtitle")}</p>

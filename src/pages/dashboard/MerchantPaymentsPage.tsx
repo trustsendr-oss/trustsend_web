@@ -36,7 +36,7 @@ export function MerchantPaymentsPage() {
 
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold text-ink">{t("dashboard.merchantPayments.title")}</h1>
+      <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.025em] text-ink sm:text-[28px]">{t("dashboard.merchantPayments.title")}</h1>
       <p className="mt-1 text-muted">{t("dashboard.merchantPayments.subtitle")}</p>
 
       {code && (
@@ -61,7 +61,7 @@ export function MerchantPaymentsPage() {
             <p className="mt-2 max-w-md text-sm text-muted">{t("dashboard.merchantPayments.codeHelp")}</p>
             <button
               onClick={downloadQr}
-              className="mt-4 inline-flex items-center gap-2 rounded border border-surface-2 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface"
+              className="mt-4 inline-flex items-center gap-2 rounded-full border border-surface-2 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface"
             >
               <Download size={15} />
               {t("dashboard.merchantPayments.downloadQr")}

@@ -203,12 +203,12 @@ export function Login() {
                     </button>
                   }
                 />
-                <a
-                  href={marketingUrl("/contact")}
+                <Link
+                  to={`/forgot-password?mode=${mode}${form.email ? `&email=${encodeURIComponent(form.email)}` : ""}`}
                   className="-ms-2 mt-2 inline-flex h-9 items-center rounded-full px-2 text-sm font-medium text-accent transition-colors hover:bg-brand-light"
                 >
                   {t("login.forgotPassword")}
-                </a>
+                </Link>
               </div>
             </div>
 

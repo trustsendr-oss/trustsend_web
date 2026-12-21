@@ -9,8 +9,11 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronRight,
   Circle,
   Clock3,
+  Eye,
+  EyeOff,
   CreditCard,
   FileText,
   Home,
@@ -19,7 +22,7 @@ import {
   Plus,
   ScanFace,
   ShieldAlert,
-  Ticket,
+  ShieldCheck,
   XCircle,
   Bell,
   KeyRound,
@@ -42,35 +45,9 @@ import { TransactionDetails } from "../../components/dashboard/TransactionDetail
 import { useOperators } from "../../hooks/usePaymentMethods";
 import { metaString } from "../../lib/transactions";
 import { PinModal } from "../../components/dashboard/PinModal";
+import { HomeActionIcon, type HomeActionIconName } from "../../components/dashboard/HomeActionIcon";
 import { usePermissions } from "../../hooks/useMe";
-import type { KycStatusData, Plan, Transaction } from "../../types/dashboard";
-
-const keyUpdates = [
-  {
-    icon: AlertTriangle,
-    tone: "warn" as const,
-    titleKey: "keyUpdate1Title",
-    descKey: "keyUpdate1Desc",
-  },
-  {
-    icon: Ticket,
-    tone: "info" as const,
-    titleKey: "keyUpdate2Title",
-    descKey: "keyUpdate2Desc",
-  },
-  {
-    icon: CheckCircle2,
-    tone: "success" as const,
-    titleKey: "keyUpdate3Title",
-    descKey: "keyUpdate3Desc",
-  },
-];
-
-const toneClasses = {
-  warn: "text-amber-600",
-  info: "text-muted-2",
-  success: "text-accent",
-};
+import type { KycStatusData, OverviewBucket, Plan, Transaction, Wallet } from "../../types/dashboard";
 
 const KYC_TONE = {
   not_started: {
@@ -124,12 +101,12 @@ function Greeting({ actions }: { actions?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="min-w-0">
-        <h1 className="font-display text-2xl text-ink sm:text-[1.75rem]">
-          {t("dashboard.overview.greeting", {
-            name: business?.name ?? t("dashboard.overview.yourBusiness"),
-          })}
+        <h1 className="text-balance text-2xl font-semibold tracking-[-0.02em] text-ink">
+          {business?.name
+            ? t("dashboard.overview.greeting", { name: business.name })
+            : t("dashboard.overview.greetingNoName")}
         </h1>
-        <p className="mt-1 text-sm capitalize text-muted">{greetingDate(i18n.language)}</p>
+        <p className="mt-1 text-sm text-muted first-letter:uppercase">{greetingDate(i18n.language)}</p>
       </div>
       {actions}
     </div>
@@ -308,14 +285,14 @@ function PlanPrompt() {
         type="button"
         onClick={() => setExpanded((e) => !e)}
         aria-expanded={expanded}
-        className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border px-4 py-3 text-start text-sm transition-colors ${
-          pastDue ? "border-amber-200 bg-amber-50 hover:bg-amber-100/70" : "border-black/[0.08] bg-white hover:bg-surface"
+        className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-[20px] border px-4 py-3.5 text-start text-sm transition-colors sm:px-5 ${focusRing} ${
+          pastDue ? "border-amber-200 bg-amber-50 hover:bg-amber-100/70" : "border-[#0F1222]/[0.07] bg-white hover:bg-[#F7F7FA]"
         }`}
       >
         {pastDue ? (
           <AlertTriangle size={16} className="shrink-0 text-amber-600" />
         ) : current ? (
-          <CheckCircle2 size={16} className="shrink-0 text-accent" />
+          <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
         ) : (
           <CreditCard size={16} className="shrink-0 text-muted-2" />
         )}
@@ -448,12 +425,91 @@ function PlanPrompt() {
   );
 }
 
-function Stat({ label: text, value, hint }: { label: string; value: ReactNode; hint?: string }) {
+const BALANCE_HIDDEN_KEY = "reemite.balanceHidden";
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark";
+// Contour des surfaces de l'app mobile (surfaceShadow) : ombres transparentes plutôt qu'une bordure.
+const box = "rounded-[20px] border border-[#0F1222]/[0.07] bg-white";
+const sectionHeading = "text-[16px] font-bold tracking-[-0.01em] text-[#0F1222]";
+const eyebrow = "text-[11px] font-bold uppercase tracking-[0.08em] text-[#9A9CA8]";
+const linkPill = `inline-flex h-8 items-center gap-1 rounded-full px-3 text-[13px] font-bold text-[#1E1872] transition-colors hover:bg-[#EEEDFB] ${focusRing}`;
+
+/** Échec de chargement : ce qui manque, et le moyen de réessayer. */
+function LoadError({ message, onRetry, className = "" }: { message: string; onRetry: () => void; className?: string }) {
+  const { t } = useTranslation();
   return (
-    <div className="min-w-0">
-      <p className="text-sm text-muted">{text}</p>
-      <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums text-ink">{value}</p>
-      {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
+    <p role="alert" className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-red-600 ${className}`}>
+      <AlertCircle size={15} className="shrink-0" />
+      {message}
+      <button
+        type="button"
+        onClick={onRetry}
+        className={`rounded-sm font-medium text-ink underline underline-offset-2 hover:no-underline ${focusRing}`}
+      >
+        {t("dashboard.overview.retry")}
+      </button>
+    </p>
+  );
+}
+
+/** Logo d'un portefeuille (drapeau ou logo de devise), quand l'API en fournit un. */
+function WalletBadge({ wallet, size = "h-5 w-5" }: { wallet: Wallet; size?: string }) {
+  const src = wallet.flag_url ?? wallet.logo_url ?? wallet.currency?.logo_url;
+  const [failed, setFailed] = useState(false);
+  // Sans logo, le code devise affiché à côté suffit : pas de pastille de remplacement.
+  if (!src || failed) return null;
+  return (
+    <img src={src} alt="" onError={() => setFailed(true)} className={`shrink-0 rounded-full object-cover ${size}`} />
+  );
+}
+
+/** Un flux (dépôts, retraits) : taux de réussite sur 30 jours, part réussie, échecs. */
+function RateRow({
+  label,
+  icon: Icon,
+  tone,
+  bucket,
+  rate,
+}: {
+  label: string;
+  icon: typeof ArrowRight;
+  tone: { chip: string; bar: string };
+  bucket: OverviewBucket["deposits"];
+  rate: number | null;
+}) {
+  const { t } = useTranslation();
+  const empty = bucket.total === 0;
+  const share = empty ? 0 : (bucket.completed / bucket.total) * 100;
+  return (
+    <div>
+      <div className="flex items-center gap-3">
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${tone.chip}`}>
+          <Icon size={16} strokeWidth={2.25} aria-hidden />
+        </span>
+        <p className="flex-1 text-sm font-semibold text-[#0F1222]">{label}</p>
+        <p className={`text-2xl font-extrabold tracking-[-0.03em] tabular-nums ${empty ? "text-[#0F1222]/20" : "text-[#0F1222]"}`}>
+          {empty ? "—" : (rate ?? "—")}
+          {!empty && <span className="ms-0.5 text-sm font-medium text-muted">%</span>}
+        </p>
+      </div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#F1F1F5]" aria-hidden>
+        <div className={`h-full rounded-full ${tone.bar}`} style={{ width: `${share}%` }} />
+      </div>
+      <p className="mt-2 text-xs font-medium tabular-nums text-[#0F1222]/50">
+        {empty ? (
+          t("dashboard.overview.bento.noActivity")
+        ) : (
+          <>
+            {t("dashboard.overview.bento.completedOutOf", { count: bucket.completed, total: bucket.total })}
+            {bucket.failed > 0 && (
+              <span className="text-red-600">
+                {" · "}
+                {t("dashboard.overview.bento.failedCount", { count: bucket.failed })}
+              </span>
+            )}
+          </>
+        )}
+      </p>
     </div>
   );
 }
@@ -493,7 +549,7 @@ function RoleHome() {
           <Link
             key={s.key}
             to={s.to}
-            className="group flex items-start gap-4 rounded-2xl border border-black/[0.08] bg-white p-5 transition-colors hover:border-black/20 hover:bg-surface/40"
+            className="group flex items-start gap-4 rounded-xl border border-black/[0.08] bg-white p-5 transition-colors hover:border-black/20 hover:bg-surface/40"
           >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-light text-brand">
               <s.icon size={18} aria-hidden />
@@ -514,8 +570,47 @@ function RoleHome() {
   );
 }
 
+const STAT_TONES = {
+  green: { shape: "from-emerald-100 to-emerald-50/0", tile: "from-emerald-400 to-emerald-600 shadow-emerald-600/25" },
+  violet: { shape: "from-[#E4E1FA] to-[#EEEDFB]/0", tile: "from-[#6C63E0] to-[#1E1872] shadow-[#1E1872]/25" },
+  amber: { shape: "from-amber-100 to-amber-50/0", tile: "from-amber-400 to-orange-500 shadow-orange-500/25" },
+} as const;
+
+/** Une carte chiffre : le nombre en grand, son libellé, et l'icône posée sur un losange teinté en haut à droite. */
+function StatCard({
+  value,
+  label,
+  icon: Icon,
+  tone,
+}: {
+  value: number | null;
+  label: string;
+  icon: typeof Clock3;
+  tone: keyof typeof STAT_TONES;
+}) {
+  const colors = STAT_TONES[tone];
+  return (
+    <div className="relative isolate h-full overflow-hidden rounded-2xl border border-[#0F1222]/[0.06] bg-white p-3.5 sm:rounded-[20px] sm:p-6">
+      <span
+        aria-hidden="true"
+        className={`absolute -end-10 -top-10 -z-10 h-24 w-24 rotate-45 rounded-[24px] bg-linear-to-r sm:-end-14 sm:-top-12 sm:h-40 sm:w-40 sm:rounded-[36px] ${colors.shape}`}
+      />
+      <span
+        aria-hidden="true"
+        className={`absolute end-3 top-3 flex h-7 w-7 items-center justify-center rounded-lg bg-linear-to-br text-white shadow-md sm:end-6 sm:top-6 sm:h-10 sm:w-10 sm:rounded-xl sm:shadow-lg ${colors.tile}`}
+      >
+        <Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.25} />
+      </span>
+      <p className="mt-9 text-2xl leading-none font-extrabold tracking-[-0.02em] text-[#0F1222] tabular-nums sm:mt-6 sm:text-[32px]">
+        {value === null ? <span className="text-[#0F1222]/20" aria-hidden="true">—</span> : value.toLocaleString()}
+      </p>
+      <p className="mt-1.5 text-xs leading-snug font-semibold text-[#5C5F6E] sm:mt-2.5 sm:text-[15px]">{label}</p>
+    </div>
+  );
+}
+
 function FinanceOverview() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { can } = usePermissions();
   const canMove = can("money.move");
   const overview = useOverview();
@@ -523,13 +618,15 @@ function FinanceOverview() {
   const txs = useTransactions(1, 5);
   const operators = useOperators();
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
+  const [balanceHidden, setBalanceHidden] = useState(
+    () => typeof window !== "undefined" && window.localStorage.getItem(BALANCE_HIDDEN_KEY) === "1",
+  );
   const operatorOf = (tx: Transaction) => {
     const code = metaString(tx, "provider_code");
     return code ? operators.get(code) : undefined;
   };
   const kyc = useKycStatus();
 
-  const primaryWallet = wallets.data?.[0];
   const last30 = overview.data?.last_30_days;
 
   if (kyc.isLoading) {
@@ -542,184 +639,326 @@ function FinanceOverview() {
     return <KycOnboardingView kyc={kyc.data} />;
   }
 
+  const toggleBalance = () =>
+    setBalanceHidden((hidden) => {
+      window.localStorage.setItem(BALANCE_HIDDEN_KEY, hidden ? "0" : "1");
+      return !hidden;
+    });
+
+  const business = getStoredBusiness();
+  const verified = kyc.data?.status === "approved";
+
+  // Les actions fréquentes, dans la langue de l'app mobile. Le dépôt vit sous le solde.
+  const quickActions = [
+    { to: "/dashboard/withdraw", icon: "banknote-arrow-down", label: t("dashboard.overview.withdraw"), show: canMove },
+    { to: "/dashboard/swap", icon: "arrow-right-left", label: t("dashboard.overview.swap"), show: canMove },
+    { to: "/dashboard/cards", icon: "credit-card", label: t("dashboard.nav.cards"), show: true },
+    { to: "/dashboard/merchant-payments", icon: "scan-line", label: t("dashboard.overview.home.payments"), show: true },
+    { to: "/dashboard/transactions", icon: "history", label: t("dashboard.overview.home.history"), show: true },
+  ].filter((a) => a.show) as { to: string; icon: HomeActionIconName; label: string }[];
+
+  const date = new Date().toLocaleDateString(i18n.language.startsWith("en") ? "en-US" : "fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+
   return (
-    <div className="mx-auto max-w-5xl">
-      <Greeting />
+    <div className="font-jakarta relative">
+      {/* Halo lavande et bleu ciel derrière l'en-tête : les deux couleurs du logo, très diluées. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-x-5 -top-6 h-80 bg-[radial-gradient(55%_90%_at_10%_0%,#EEEDFB_0%,rgba(238,237,251,0)_70%),radial-gradient(40%_70%_at_95%_0%,rgba(18,169,252,0.10)_0%,rgba(18,169,252,0)_70%)] lg:-inset-x-8 lg:-top-8"
+      />
 
-      {/* En sandbox, toutes les fonctionnalités sont ouvertes : rien à souscrire. */}
-      {!isSandbox && (
-        <div className="mt-6">
-          <PlanPrompt />
-        </div>
-      )}
-
-      {/* Solde */}
-      <section className="mt-10 flex flex-col gap-6 border-b border-black/[0.08] pb-10 md:flex-row md:items-end md:justify-between">
-        <div className="min-w-0">
-          <p className="text-sm text-muted">{t("dashboard.overview.balanceLabel")}</p>
-
-          {wallets.isLoading ? (
-            <Loader2 size={22} className="mt-3 animate-spin text-muted" />
-          ) : wallets.isError ? (
-            <p className="mt-3 flex items-center gap-1.5 text-sm text-red-600">
-              <AlertCircle size={15} /> {t("dashboard.overview.balanceError")}
-            </p>
-          ) : primaryWallet ? (
-            <>
-              <p className="mt-2 flex items-center gap-3 text-4xl font-semibold tracking-tight tabular-nums text-ink sm:text-5xl">
-                {primaryWallet.flag_url && (
-                  <img src={primaryWallet.flag_url} alt="" className="h-7 w-7 shrink-0 rounded-full object-cover" />
-                )}
-                {formatMinorUnits(primaryWallet.balance, primaryWallet.currency_code)}
-              </p>
-              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm tabular-nums text-muted-2">
-                {wallets.data?.slice(1).map((w) => (
-                  <span key={w.id} className="inline-flex items-center gap-1.5">
-                    {w.flag_url && <img src={w.flag_url} alt="" className="h-4 w-4 rounded-full object-cover" />}
-                    {formatMinorUnits(w.balance, w.currency_code)}
-                  </span>
-                ))}
-                {canMove && (
-                  <Link
-                    to="/dashboard/wallet/new"
-                    className="inline-flex items-center gap-1 text-muted transition-colors hover:text-ink"
-                  >
-                    <Plus size={14} />
-                    {t("dashboard.overview.addWallet")}
-                  </Link>
-                )}
-              </div>
-            </>
-          ) : (
-            <p className="mt-3 text-sm text-muted">
-              {t("dashboard.overview.noWallet")}{" "}
-              {canMove && (
-                <Link to="/dashboard/wallet/new" className="font-medium text-ink underline underline-offset-2">
-                  {t("dashboard.overview.addOne")}
-                </Link>
-              )}
-            </p>
-          )}
-        </div>
-
-        {canMove && (
-        <div className="flex shrink-0 items-center gap-2">
-          <Link
-            to="/dashboard/deposit"
-            className="inline-flex h-9 items-center gap-2 rounded-md bg-brand px-4 text-sm font-medium text-white transition-colors hover:bg-brand/90"
-          >
-            <ArrowDownToLine size={16} />
-            {t("dashboard.overview.deposit")}
-          </Link>
-          <Link
-            to="/dashboard/withdraw"
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-black/[0.12] bg-white px-4 text-sm font-medium text-ink transition-colors hover:bg-surface"
-          >
-            <ArrowUpFromLine size={16} />
-            {t("dashboard.overview.withdraw")}
-          </Link>
-        </div>
-        )}
-      </section>
-
-      {/* Paiements des 30 derniers jours */}
-      <section className="border-b border-black/[0.08] py-10">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 className="text-base font-semibold text-ink">{t("dashboard.overview.paymentsOverview")}</h2>
-          <span className="text-sm text-muted">{t("dashboard.overview.last30days")}</span>
-        </div>
-
-        {overview.isLoading ? (
-          <Loader2 size={22} className="mt-6 animate-spin text-muted" />
-        ) : overview.isError ? (
-          <p className="mt-6 flex items-center gap-1.5 text-sm text-red-600">
-            <AlertCircle size={15} /> {t("dashboard.overview.overviewError")}
-          </p>
-        ) : (
-          last30 && (
-            <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-8 md:grid-cols-4">
-              <Stat
-                label={t("dashboard.overview.successfulDeposits")}
-                value={last30.deposits.completed}
-                hint={t("dashboard.overview.outOf", { total: last30.deposits.total })}
-              />
-              <Stat
-                label={t("dashboard.overview.successfulWithdrawals")}
-                value={last30.payouts.completed}
-                hint={t("dashboard.overview.outOf", { total: last30.payouts.total })}
-              />
-              <Stat
-                label={t("dashboard.overview.depositSuccessRate")}
-                value={`${last30.deposit_success_rate_percent ?? "—"}%`}
-              />
-              <Stat
-                label={t("dashboard.overview.withdrawalSuccessRate")}
-                value={`${last30.payout_success_rate_percent ?? "—"}%`}
-              />
+      <div className="relative mx-auto max-w-6xl pb-6">
+        {/* ---------- En-tête : salutation, date, actions d'argent ---------- */}
+        <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
+          <div className="min-w-0">
+            <p className="text-[13px] font-semibold text-[#0F1222]/45 first-letter:uppercase">{date}</p>
+            <h1 className="mt-1.5 text-balance text-2xl leading-tight font-extrabold tracking-[-0.025em] text-[#0F1222] sm:text-[32px]">
+              {business?.name
+                ? t("dashboard.overview.greeting", { name: business.name })
+                : t("dashboard.overview.greetingNoName")}
+            </h1>
+            {verified && (
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-600/15">
+                <ShieldCheck size={13} strokeWidth={2.25} aria-hidden />
+                {t("dashboard.overview.home.verified")}
+              </span>
+            )}
+          </div>
+          {canMove && (
+            <div className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto">
+              <Link
+                to="/dashboard/withdraw"
+                className={`inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#0F1222]/[0.1] bg-white px-5 sm:h-11 text-sm font-bold text-[#0F1222] transition-colors hover:border-[#0F1222]/20 hover:bg-[#F7F7FA] ${focusRing}`}
+              >
+                <ArrowUpFromLine size={16} strokeWidth={2.25} aria-hidden />
+                {t("dashboard.overview.withdraw")}
+              </Link>
+              <Link
+                to="/dashboard/deposit"
+                className={`group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[#1E1872] ps-1.5 pe-5 sm:h-11 text-sm font-bold text-white shadow-[0_6px_16px_-6px_rgba(30,24,114,0.6)] transition-colors hover:bg-[#2A2390] ${focusRing}`}
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C6F076] text-[#1E1872] transition-transform duration-200 group-hover:rotate-90">
+                  <Plus size={17} strokeWidth={2.75} aria-hidden />
+                </span>
+                {t("dashboard.overview.deposit")}
+              </Link>
             </div>
-          )
-        )}
-      </section>
-
-      {/* Transactions récentes */}
-      <section className="border-b border-black/[0.08] py-10">
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="text-base font-semibold text-ink">{t("dashboard.overview.recentTransactions")}</h2>
-          <Link
-            to="/dashboard/transactions"
-            className="inline-flex items-center gap-1 text-sm font-medium text-muted-2 transition-colors hover:text-ink"
-          >
-            {t("dashboard.overview.seeAll")}
-            <ArrowRight size={14} className="rtl:rotate-180" />
-          </Link>
-        </div>
-
-        <div className="mt-4">
-          {txs.isLoading ? (
-            <LoadingSpinner label={t("dashboard.loading")} />
-          ) : txs.isError ? (
-            <p className="flex items-center gap-1.5 py-6 text-sm text-red-600">
-              <AlertCircle size={15} /> {t("dashboard.overview.transactionsError")}
-            </p>
-          ) : txs.data && txs.data.data.length > 0 ? (
-            <ul className="-mx-5 divide-y divide-black/[0.06]">
-              {txs.data.data.map((tx) => (
-                <TransactionRow
-                  key={tx.transaction_id}
-                  tx={tx}
-                  operator={operatorOf(tx)}
-                  selected={selectedTx?.transaction_id === tx.transaction_id}
-                  onSelect={setSelectedTx}
-                />
-              ))}
-            </ul>
-          ) : (
-            <p className="py-6 text-sm text-muted">{t("dashboard.overview.noTransactions")}</p>
           )}
+        </header>
+
+        {/* ---------- Les chiffres du mois ---------- */}
+        {!overview.isError && (
+          <section aria-labelledby="stats-heading" className="mt-7 sm:mt-9">
+            <h2 id="stats-heading" className={eyebrow}>
+              {t("dashboard.overview.stats.period")}
+            </h2>
+            <ul className="mt-3 grid grid-cols-3 gap-2.5 sm:gap-4">
+              <li>
+                <StatCard
+                  tone="green"
+                  icon={ArrowDownToLine}
+                  label={t("dashboard.overview.stats.deposits")}
+                  value={last30 ? last30.deposits.completed : null}
+                />
+              </li>
+              <li>
+                <StatCard
+                  tone="violet"
+                  icon={ArrowUpFromLine}
+                  label={t("dashboard.overview.stats.payouts")}
+                  value={last30 ? last30.payouts.completed : null}
+                />
+              </li>
+              <li>
+                <StatCard
+                  tone="amber"
+                  icon={Clock3}
+                  label={t("dashboard.overview.stats.pending")}
+                  value={last30 ? last30.deposits.pending + last30.payouts.pending : null}
+                />
+              </li>
+            </ul>
+          </section>
+        )}
+
+        {/* Actions rapides en rangée : le geste du téléphone. Sur ordinateur, elles passent en colonne latérale. */}
+        {quickActions.length > 0 && (
+          <ul className="mt-7 grid max-w-xl grid-cols-4 gap-2 xl:hidden">
+            {quickActions.filter((a) => a.to !== "/dashboard/withdraw").slice(0, 4).map((a) => (
+              <li key={a.to}>
+                <Link to={a.to} className={`group flex flex-col items-center gap-2 rounded-xl py-1 ${focusRing}`}>
+                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEEDFB] transition-transform duration-200 group-hover:-translate-y-0.5 group-active:scale-95">
+                    <HomeActionIcon name={a.icon} size={32} />
+                  </span>
+                  <span className="text-center text-xs leading-tight font-semibold text-[#0F1222]">{a.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {!isSandbox && (
+          <div className="mt-8">
+            <PlanPrompt />
+          </div>
+        )}
+
+        <div className="mt-8 grid gap-8 sm:mt-10 xl:grid-cols-[minmax(0,1fr)_20rem]">
+          {/* ---------- Colonne principale ---------- */}
+          <div className="min-w-0 space-y-10">
+            {/* Mes comptes */}
+            {wallets.data && wallets.data.length > 0 && (
+              <section aria-labelledby="accounts-heading">
+                <div className="flex items-center justify-between gap-4">
+                  <h2 id="accounts-heading" className={`whitespace-nowrap ${sectionHeading}`}>
+                    {t("dashboard.overview.home.myAccounts")}
+                  </h2>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={toggleBalance}
+                      aria-pressed={balanceHidden}
+                      aria-label={balanceHidden ? t("dashboard.overview.bento.showBalance") : t("dashboard.overview.bento.hideBalance")}
+                      title={balanceHidden ? t("dashboard.overview.bento.showBalance") : t("dashboard.overview.bento.hideBalance")}
+                      className={`flex h-8 w-8 items-center justify-center rounded-full text-[#0F1222]/45 transition-colors hover:bg-[#EEEDFB] hover:text-[#1E1872] ${focusRing}`}
+                    >
+                      {balanceHidden ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
+                    </button>
+                    {canMove && (
+                      <Link to="/dashboard/wallet/new" className={linkPill}>
+                        <Plus size={14} strokeWidth={2.5} aria-hidden />
+                        <span className="sr-only sm:not-sr-only">{t("dashboard.overview.home.openAccount")}</span>
+                      </Link>
+                    )}
+                  </div>
+                </div>
+                {/* Téléphone : rangée qui défile. Ordinateur : grille, tout est visible d'un coup. */}
+                <ul className="-mx-5 mt-4 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pt-0.5 pb-1.5 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+                  {wallets.data.map((w) => (
+                      <li key={w.id} className="shrink-0 snap-start">
+                        <Link
+                          to={`/dashboard/wallet#wallet-${w.id}`}
+                          className={`group flex h-[112px] w-[180px] flex-col justify-between rounded-[20px] border border-[#0F1222]/[0.08] bg-white p-4 text-start transition-colors hover:border-[#1E1872]/40 hover:bg-[#FAFAFD] sm:h-[124px] sm:w-full ${focusRing}`}
+                        >
+                          <span className="flex items-center justify-between gap-2">
+                            <span className="flex min-w-0 items-center gap-2.5">
+                              <WalletBadge wallet={w} size="h-7 w-7" />
+                              <span className="truncate text-sm font-semibold text-[#0F1222]">
+                                {w.currency?.name ?? w.currency_code}
+                              </span>
+                            </span>
+                            {w.status !== "active" && (
+                              <span className="shrink-0 rounded-full bg-[#0F1222]/[0.06] px-2 py-0.5 text-[11px] font-semibold text-[#0F1222]/60">
+                                {t("dashboard.overview.home.frozen")}
+                              </span>
+                            )}
+                          </span>
+                          <span className="flex min-w-0 items-baseline gap-1.5">
+                            <span className="truncate text-[22px] leading-7 font-bold tracking-[-0.02em] tabular-nums text-[#0F1222]">
+                              {balanceHidden ? (
+                                <>
+                                  <span aria-hidden="true">••••••</span>
+                                  <span className="sr-only">{t("dashboard.overview.bento.balanceHiddenSr")}</span>
+                                </>
+                              ) : (
+                                formatMinorUnits(w.balance, w.currency_code).replace(/\s\S+$/, "")
+                              )}
+                            </span>
+                            <span className="shrink-0 text-xs font-semibold text-[#0F1222]/45">{w.currency_code}</span>
+                          </span>
+                        </Link>
+                      </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {/* Transactions récentes */}
+            <section aria-labelledby="recent-heading" className={`overflow-hidden ${box}`}>
+              <div className="flex items-center justify-between gap-3 ps-4 pe-2 pt-4 pb-2 sm:ps-5 sm:pe-3 sm:pt-5 sm:pb-3">
+                <h2 id="recent-heading" className={`truncate ${sectionHeading}`}>
+                  {t("dashboard.overview.recentTransactions")}
+                </h2>
+                <Link to="/dashboard/transactions" className={`shrink-0 whitespace-nowrap ${linkPill}`}>
+                  <span className="sm:hidden">{t("dashboard.overview.home.history")}</span>
+                  <span className="hidden sm:inline">{t("dashboard.overview.seeHistory")}</span>
+                  <ArrowRight size={14} strokeWidth={2.5} aria-hidden className="rtl:rotate-180" />
+                </Link>
+              </div>
+              {txs.isLoading ? (
+                <LoadingSpinner label={t("dashboard.loading")} />
+              ) : txs.isError ? (
+                <LoadError
+                  className="px-5 pt-2 pb-6"
+                  message={t("dashboard.overview.transactionsError")}
+                  onRetry={() => txs.refetch()}
+                />
+              ) : txs.data && txs.data.data.length > 0 ? (
+                <ul className="divide-y divide-[#0F1222]/[0.05] border-t border-[#0F1222]/[0.05]">
+                  {txs.data.data.map((tx) => (
+                    <TransactionRow
+                      key={tx.transaction_id}
+                      tx={tx}
+                      operator={operatorOf(tx)}
+                      selected={selectedTx?.transaction_id === tx.transaction_id}
+                      onSelect={setSelectedTx}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <div className="flex flex-col items-center px-5 pt-6 pb-12 text-center">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEEDFB]">
+                    <HomeActionIcon name="history" size={30} />
+                  </span>
+                  <p className="mt-4 text-sm font-bold text-[#0F1222]">{t("dashboard.overview.noTransactions")}</p>
+                  <p className="mt-1 max-w-xs text-[13px] text-[#0F1222]/50">{t("dashboard.overview.noTransactionsHint")}</p>
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* ---------- Colonne latérale ---------- */}
+          <aside className="space-y-6">
+            {/* Raccourcis : les mêmes icônes que sur téléphone, en liste cliquable sur ordinateur */}
+            {quickActions.length > 0 && (
+              <section aria-labelledby="shortcuts-heading" className={`hidden p-2 xl:block ${box}`}>
+                <h2 id="shortcuts-heading" className={`px-3 pt-3 pb-2 ${sectionHeading}`}>
+                  {t("dashboard.overview.home.shortcuts")}
+                </h2>
+                <ul>
+                  {/* Retirer est déjà dans l'en-tête, à côté de Déposer. */}
+                  {quickActions.filter((a) => a.to !== "/dashboard/withdraw").map((a) => (
+                    <li key={a.to}>
+                      <Link
+                        to={a.to}
+                        className={`group flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-[#F6F6FB] ${focusRing}`}
+                      >
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEEDFB] transition-transform duration-200 group-hover:scale-105">
+                          <HomeActionIcon name={a.icon} size={24} />
+                        </span>
+                        <span className="flex-1 text-sm font-semibold text-[#0F1222]">{a.label}</span>
+                        <ChevronRight
+                          size={16}
+                          aria-hidden
+                          className="text-[#0F1222]/25 transition-transform group-hover:translate-x-0.5 group-hover:text-[#1E1872] rtl:rotate-180"
+                        />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {/* Taux de réussite sur 30 jours */}
+            <section aria-labelledby="rate-heading" className={`p-4 sm:p-5 ${box}`}>
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 id="rate-heading" className={sectionHeading}>
+                  {t("dashboard.overview.bento.performance")}
+                </h2>
+                <span className="text-xs font-semibold text-[#0F1222]/40">{t("dashboard.overview.last30days")}</span>
+              </div>
+              {overview.isLoading ? (
+                <Loader2 size={20} className="mt-5 animate-spin text-[#0F1222]/30" aria-label={t("dashboard.loading")} />
+              ) : overview.isError ? (
+                <LoadError
+                  className="mt-4"
+                  message={t("dashboard.overview.overviewError")}
+                  onRetry={() => overview.refetch()}
+                />
+              ) : (
+                last30 && (
+                  <div className="mt-5 grid gap-6 sm:grid-cols-2 xl:grid-cols-1">
+                    <RateRow
+                      label={t("dashboard.overview.bento.deposits")}
+                      icon={ArrowDownToLine}
+                      tone={{ chip: "bg-emerald-50 text-emerald-600", bar: "bg-linear-to-r from-emerald-400 to-emerald-600" }}
+                      bucket={last30.deposits}
+                      rate={last30.deposit_success_rate_percent}
+                    />
+                    <RateRow
+                      label={t("dashboard.overview.bento.payouts")}
+                      icon={ArrowUpFromLine}
+                      tone={{ chip: "bg-[#EEEDFB] text-[#1E1872]", bar: "bg-linear-to-r from-[#6C63E0] to-[#1E1872]" }}
+                      bucket={last30.payouts}
+                      rate={last30.payout_success_rate_percent}
+                    />
+                  </div>
+                )
+              )}
+            </section>
+          </aside>
         </div>
-      </section>
+      </div>
 
       <TransactionDetails
         tx={selectedTx}
         operator={selectedTx ? operatorOf(selectedTx) : undefined}
         onClose={() => setSelectedTx(null)}
       />
-
-      {/* Actualités clés */}
-      <section className="py-10">
-        <h2 className="text-base font-semibold text-ink">{t("dashboard.overview.keyUpdates")}</h2>
-        <ul className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-3">
-          {keyUpdates.map((u) => (
-            <li key={u.titleKey} className="min-w-0">
-              <p className="flex items-center gap-2 text-sm font-medium text-ink">
-                <u.icon size={15} strokeWidth={1.75} className={`shrink-0 ${toneClasses[u.tone]}`} />
-                {t(`dashboard.overview.${u.titleKey}`)}
-              </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{t(`dashboard.overview.${u.descKey}`)}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

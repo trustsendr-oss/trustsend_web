@@ -235,7 +235,7 @@ function FileDrop({
       </div>
 
       {file ? (
-        <div className="flex items-center gap-3 rounded border border-accent/60 bg-accent-light/20 p-3">
+        <div className="flex items-center gap-3 rounded-xl border border-accent/60 bg-accent-light/20 p-3">
           {preview ? (
             <img src={preview} alt="" className="h-11 w-11 shrink-0 rounded-lg object-cover ring-1 ring-black/5" />
           ) : (
@@ -276,7 +276,7 @@ function FileDrop({
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
           }}
           onDrop={onDrop}
-          className={`flex cursor-pointer flex-col items-center justify-center rounded border border-dashed px-4 py-7 text-center transition-colors ${focusWithinRing} ${
+          className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-4 py-7 text-center transition-colors ${focusWithinRing} ${
             error
               ? "border-red-400 bg-red-50"
               : dragging
@@ -425,7 +425,7 @@ function BusinessTypePicker({
           return (
             <label
               key={type}
-              className={`relative flex cursor-pointer items-start gap-3 rounded border p-4 transition-[border-color,box-shadow,background-color] ${focusWithinRing} ${
+              className={`relative flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-[border-color,box-shadow,background-color] ${focusWithinRing} ${
                 active
                   ? "border-accent bg-accent-light/30 shadow-[inset_0_0_0_1px_var(--color-accent)]"
                   : "border-black/25 hover:border-black/50"
