@@ -1609,3 +1609,77 @@ export const merchantPage = {
     secondary: "Message us on WhatsApp",
   },
 };
+
+// ---------------------------------------------------------------------------
+// Home v2 ("MAC" design) — copy for the new sections
+// ---------------------------------------------------------------------------
+export const homeV2 = {
+  header: { login: "Log in", signup: "Sign up", openMenu: "Open menu", closeMenu: "Close menu", language: "Language" },
+  hero: {
+    title: "Pay, send and receive your money, simply.",
+    subtitle:
+      "With Reemite, your phone becomes your wallet: virtual cards, transfers, Mobile Money, crypto and savings, in a single app.",
+    ctaPrimary: "Download the app",
+    ctaSecondary: "Open a business account",
+    photoAlt: "A Reemite customer paying at an agent with her phone",
+    statValue: "1%",
+    statLabel: "fee only on your money transfers",
+    cardEyebrow: "Virtual cards",
+    cardTitle: "A virtual Visa card for just $5",
+    trustedLabel: "Works with every Mobile Money in Africa",
+  },
+  about: {
+    title: "One account for everything you do with your money",
+    text:
+      "Reemite brings together payments, local and international transfers, virtual cards, crypto and group savings. No deposit or withdrawal fees, free bill payments and international-grade security.",
+    statValue: "15",
+    statLabel: "countries where Reemite is already available",
+    mediaLabel: "Reemite every day",
+    mediaCta: "Get Reemite on Google Play",
+  },
+  products: {
+    title: "What Reemite makes possible, for everyday life and for business.",
+    filtersLabel: "Filter by profile",
+    filters: [
+      { id: "all", label: "All" },
+      { id: "personal", label: "Individuals" },
+      { id: "business", label: "Businesses" },
+      { id: "partners", label: "Partners" },
+    ],
+    seeDetails: "Discover",
+    items: [
+      { category: "personal", eyebrow: "2,800+ connected families", title: "International transfers", image: "/assets/images/industry-diaspora.webp", href: "/transferts-internationaux" },
+      { category: "business", eyebrow: "12,000+ merchants", title: "Merchant payments in store and online", image: "/assets/images/industry-merchants.webp", href: "/paiement-marchand" },
+      { category: "personal", eyebrow: "Visa & Mastercard", title: "Virtual cards in seconds", image: "virtual-card", href: "/cartes-virtuelles" },
+      { category: "partners", eyebrow: "5,000+ active agents", title: "Become a Reemite agent", image: "/assets/images/industry-agents.webp", href: "/agents" },
+      { category: "business", eyebrow: "300+ schools", title: "School fee collection", image: "/assets/images/industry-schools.webp", href: "/paiement-marchand" },
+      { category: "personal", eyebrow: "45,000+ members", title: "Likelemba group savings", image: "/assets/images/industry-savings.webp", href: "/#services" },
+      { category: "personal", eyebrow: "Crypto wallet", title: "Buy and convert your crypto", image: "/assets/images/phone-card-crypto.jpg", href: "/cryptomonnaies" },
+    ],
+  },
+  testimonials: { label: "What our users say", prev: "Previous testimonial", next: "Next testimonial" },
+  faq: {
+    title: "Frequently asked questions",
+    text: "Everything you need to get started with Reemite: accounts, cards, transfers, security and integration.",
+    more: "More questions",
+    contact: "Contact us",
+  },
+  services: {
+    title: "Financial services built for an Africa on the move",
+    text: "Individual, merchant, school or developer: every Reemite service runs from the same account, on mobile and on the web.",
+    cta: "See pricing",
+    tagDefault: "Reemite",
+    tagNew: "New",
+  },
+  cta: { title: "Ready to switch to Reemite?", button: "Get started" },
+  footer: {
+    about: "Reemite brings payments, transfers, virtual cards, crypto and savings together in one wallet, for individuals and businesses alike.",
+    download: "Download the app",
+    contactTitle: "Contact",
+    columns: [
+      { title: "Products", links: [{ label: "Virtual cards", href: "/cartes-virtuelles" }, { label: "Transfers", href: "/transferts-internationaux" }, { label: "Crypto", href: "/cryptomonnaies" }, { label: "Merchant payments", href: "/paiement-marchand" }, { label: "Pricing", href: "/pricing" }] },
+      { title: "Partners", links: [{ label: "Become an agent", href: "/agents" }, { label: "API documentation", href: "https://docs.trustsend.africa" }, { label: "Support", href: "/contact" }] },
+      { title: "Legal", links: [{ label: "Terms of use", href: "/terms" }, { label: "Privacy", href: "/privacy" }, { label: "Account deletion", href: "/account-deletion" }] },
+    ],
+  },
+};

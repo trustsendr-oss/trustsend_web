@@ -1632,3 +1632,77 @@ export const merchantPage = {
     secondary: "Nous écrire sur WhatsApp",
   },
 };
+
+// ---------------------------------------------------------------------------
+// Accueil v2 (design « MAC ») — textes propres aux nouvelles sections
+// ---------------------------------------------------------------------------
+export const homeV2 = {
+  header: { login: "Connexion", signup: "S'inscrire", openMenu: "Ouvrir le menu", closeMenu: "Fermer le menu", language: "Langue" },
+  hero: {
+    title: "Payez, envoyez et recevez votre argent, simplement.",
+    subtitle:
+      "Avec Reemite, votre mobile devient votre portefeuille : cartes virtuelles, transferts, Mobile Money, cryptos et épargne, dans une seule application.",
+    ctaPrimary: "Télécharger l'app",
+    ctaSecondary: "Ouvrir un compte business",
+    photoAlt: "Une cliente Reemite paie chez un agent avec son téléphone",
+    statValue: "1%",
+    statLabel: "de frais seulement sur vos transferts d'argent",
+    cardEyebrow: "Cartes virtuelles",
+    cardTitle: "Une carte Visa virtuelle à seulement 5 $",
+    trustedLabel: "Compatible avec tous les Mobile Money d'Afrique",
+  },
+  about: {
+    title: "Un seul compte pour tout faire avec votre argent",
+    text:
+      "Reemite réunit paiements, transferts locaux et internationaux, cartes virtuelles, cryptos et épargne collective. Aucun frais de dépôt ni de retrait, des factures payées sans frais et une sécurité aux standards internationaux.",
+    statValue: "15",
+    statLabel: "pays où Reemite est déjà disponible",
+    mediaLabel: "Reemite au quotidien",
+    mediaCta: "Télécharger Reemite sur Google Play",
+  },
+  products: {
+    title: "Ce que Reemite rend possible, au quotidien comme en entreprise.",
+    filtersLabel: "Filtrer par profil",
+    filters: [
+      { id: "all", label: "Tout" },
+      { id: "personal", label: "Particuliers" },
+      { id: "business", label: "Entreprises" },
+      { id: "partners", label: "Partenaires" },
+    ],
+    seeDetails: "Découvrir",
+    items: [
+      { category: "personal", eyebrow: "+ 2 800 familles connectées", title: "Transferts internationaux", image: "/assets/images/industry-diaspora.webp", href: "/transferts-internationaux" },
+      { category: "business", eyebrow: "+ 12 000 commerçants", title: "Paiement marchand en boutique et en ligne", image: "/assets/images/industry-merchants.webp", href: "/paiement-marchand" },
+      { category: "personal", eyebrow: "Visa & Mastercard", title: "Cartes virtuelles en quelques secondes", image: "virtual-card", href: "/cartes-virtuelles" },
+      { category: "partners", eyebrow: "+ 5 000 agents actifs", title: "Devenir agent Reemite", image: "/assets/images/industry-agents.webp", href: "/agents" },
+      { category: "business", eyebrow: "+ 300 établissements", title: "Collecte des frais de scolarité", image: "/assets/images/industry-schools.webp", href: "/paiement-marchand" },
+      { category: "personal", eyebrow: "+ 45 000 membres", title: "Épargne collective Likelemba", image: "/assets/images/industry-savings.webp", href: "/#services" },
+      { category: "personal", eyebrow: "Wallet crypto", title: "Acheter et convertir vos cryptos", image: "/assets/images/phone-card-crypto.jpg", href: "/cryptomonnaies" },
+    ],
+  },
+  testimonials: { label: "Ce que disent nos utilisateurs", prev: "Témoignage précédent", next: "Témoignage suivant" },
+  faq: {
+    title: "Questions fréquentes",
+    text: "Tout ce qu'il faut savoir pour bien démarrer avec Reemite : comptes, cartes, transferts, sécurité et intégration.",
+    more: "Plus de questions",
+    contact: "Nous contacter",
+  },
+  services: {
+    title: "Des services financiers pensés pour l'Afrique qui avance",
+    text: "Particulier, commerçant, école ou développeur : chaque service Reemite fonctionne depuis le même compte, sur mobile comme sur le web.",
+    cta: "Voir les tarifs",
+    tagDefault: "Reemite",
+    tagNew: "Nouveau",
+  },
+  cta: { title: "Prêt à passer à Reemite ?", button: "Commencer" },
+  footer: {
+    about: "Reemite rassemble paiements, transferts, cartes virtuelles, cryptos et épargne dans un seul portefeuille, pour les particuliers comme pour les entreprises.",
+    download: "Télécharger l'application",
+    contactTitle: "Contact",
+    columns: [
+      { title: "Produits", links: [{ label: "Cartes virtuelles", href: "/cartes-virtuelles" }, { label: "Transferts", href: "/transferts-internationaux" }, { label: "Cryptomonnaies", href: "/cryptomonnaies" }, { label: "Paiement marchand", href: "/paiement-marchand" }, { label: "Tarifs", href: "/pricing" }] },
+      { title: "Partenaires", links: [{ label: "Devenir agent", href: "/agents" }, { label: "Documentation API", href: "https://docs.trustsend.africa" }, { label: "Support", href: "/contact" }] },
+      { title: "Légal", links: [{ label: "Conditions d'utilisation", href: "/terms" }, { label: "Confidentialité", href: "/privacy" }, { label: "Suppression de compte", href: "/account-deletion" }] },
+    ],
+  },
+};

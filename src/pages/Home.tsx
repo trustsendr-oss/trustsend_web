@@ -1,37 +1,29 @@
-import { Nav } from "../components/Nav";
 import { CookieConsent } from "../components/CookieConsent";
-import { Hero } from "../components/Hero";
-import { LogoMarquee } from "../components/LogoMarquee";
-import { PlatformStandards } from "../components/PlatformStandards";
-import { FeatureTabs } from "../components/FeatureTabs";
-import { CurrencyShowcase } from "../components/CurrencyShowcase";
-import { IndustryGrid } from "../components/IndustryGrid";
-import { AfricaAPIs } from "../components/AfricaAPIs";
-import { DevShowcase } from "../components/DevShowcase";
-import { Testimonials } from "../components/Testimonials";
-import { FAQ } from "../components/FAQ";
-import { Footer } from "../components/Footer";
 import { WhatsAppButton } from "../components/WhatsAppButton";
-import { AboutReemite } from "../components/AboutReemite";
+import { HomeHeader } from "../components/home-v2/HomeHeader";
+import { HomeHero } from "../components/home-v2/HomeHero";
+import { HomeAbout } from "../components/home-v2/HomeAbout";
+import { HomeProducts } from "../components/home-v2/HomeProducts";
+import { HomeTestimonials } from "../components/home-v2/HomeTestimonials";
+import { HomeFaq } from "../components/home-v2/HomeFaq";
+import { HomeServices } from "../components/home-v2/HomeServices";
+import { HomeCta, HomeFooter } from "../components/home-v2/HomeFooter";
+import "../styles/home-v2.css";
 
 export function Home() {
   return (
-    <div className="overflow-x-hidden">
-      <Nav />
+    <div className="hv2 overflow-x-hidden">
+      <HomeHeader />
       <main>
-        <Hero />
-        <LogoMarquee />
-        <PlatformStandards />
-        <FeatureTabs />
-        <CurrencyShowcase />
-        <IndustryGrid />
-        <AfricaAPIs />
-        <DevShowcase />
-        <Testimonials />
-        <FAQ />
-        <AboutReemite />
+        <HomeHero />
+        <HomeAbout />
+        <HomeProducts />
+        <HomeTestimonials />
+        <HomeFaq />
+        <HomeServices />
+        <HomeCta />
       </main>
-      <Footer />
+      <HomeFooter />
       <WhatsAppButton />
       <CookieConsent />
     </div>

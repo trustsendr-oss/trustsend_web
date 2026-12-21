@@ -1,0 +1,276 @@
+/*
+ * Accueil v2 — reprise du design « MAC » (Hummingbird UI, licence MIT) :
+ * papier grainé, encre quasi noire, accent vert citron, Plus Jakarta Sans, boutons pilule.
+ * Tout est rangé sous `.hv2` pour ne rien changer aux autres pages.
+ */
+.hv2 {
+  --hv2-lime: #99ea48;
+  --hv2-lime-light: #bae289;
+  --hv2-lime-dark: #99cf63;
+  --hv2-lime-darker: #77b248;
+  --hv2-ink: #010205;
+  --hv2-night: #03070a;
+  --hv2-subtle: #878c91;
+  --hv2-muted: #f0f0f0;
+  --hv2-emphasis: #d9d9d9;
+
+  min-height: 100vh;
+  color: var(--hv2-ink);
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  background-color: #f4f4f4;
+  background-image: url("/assets/home-v2/noise.jpg");
+  background-size: 18.75rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Les règles globales non « layerées » d'index.css (img { height: auto }, button { font: inherit })
+   passent devant les utilitaires Tailwind : on les rend à la cascade normale dans la page. */
+.hv2 :where(img, svg) {
+  height: revert-layer;
+}
+.hv2 :where(a, button, input) {
+  font: revert-layer;
+}
+
+/* Composants dans la couche « components » : les utilitaires Tailwind (hidden, w-…, h-…) restent prioritaires. */
+@layer components {
+  .hv2-display {
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .hv2-heading {
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.12;
+  }
+  .hv2-panel {
+    color: #fff;
+    background-color: var(--hv2-night);
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+
+  /* ---------- Boutons pilule ---------- */
+  .hv2-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    height: 3.5rem;
+    padding-inline: 2.75rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .hv2-btn:focus-visible {
+    outline: 2px solid var(--hv2-ink);
+    outline-offset: 3px;
+  }
+  .hv2-btn-sm {
+    height: 3rem;
+    padding-inline: 2rem;
+  }
+  .hv2-btn-dark {
+    color: #fff;
+    background: var(--hv2-ink);
+  }
+  .hv2-btn-dark:hover {
+    background: #23262b;
+  }
+  .hv2-btn-outline {
+    color: var(--hv2-ink);
+    border-color: var(--hv2-ink);
+    background: transparent;
+  }
+  .hv2-btn-outline:hover {
+    color: #fff;
+    background: var(--hv2-ink);
+  }
+  .hv2-btn-outline-light {
+    color: #fff;
+    border-color: #fff;
+    background: transparent;
+  }
+  .hv2-btn-outline-light:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+  .hv2-btn-outline-light[aria-pressed="true"] {
+    color: var(--hv2-ink);
+    border-color: var(--hv2-lime-dark);
+    background: var(--hv2-lime-dark);
+  }
+  .hv2-btn-light {
+    color: var(--hv2-ink);
+    background: #fff;
+  }
+  .hv2-btn-light:hover {
+    background: var(--hv2-lime);
+  }
+  .hv2-btn-arrow {
+    width: 5.375rem;
+    padding-inline: 0;
+  }
+  .hv2-btn-circle {
+    width: 3.125rem;
+    height: 3.125rem;
+    padding: 0;
+  }
+
+  .hv2-link {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+  .hv2-link:hover {
+    text-decoration-color: var(--hv2-lime-darker);
+  }
+
+  /* ---------- Menus déroulants de l'en-tête ---------- */
+  .hv2-nav-trigger {
+    position: relative;
+    transition: color 0.2s;
+  }
+  .hv2-nav-trigger::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -0.125rem;
+    width: 0.375rem;
+    height: 0.375rem;
+    margin-left: -0.75rem;
+    border-radius: 999px;
+    background: var(--hv2-lime-darker);
+    scale: 0;
+    transition: scale 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hv2-nav-trigger:hover {
+    color: var(--hv2-subtle);
+  }
+  .hv2-nav-trigger[aria-expanded="true"] {
+    color: var(--hv2-ink);
+  }
+  .hv2-nav-trigger[aria-expanded="true"]::after {
+    scale: 1;
+  }
+  .hv2-nav-trigger[aria-expanded="true"] .hv2-chevron {
+    rotate: 180deg;
+  }
+  .hv2-chevron {
+    transition: rotate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hv2-mega {
+    position: absolute;
+    top: calc(100% + 1rem);
+    left: -1.5rem;
+    z-index: 50;
+    width: 24rem;
+    padding: 0.625rem;
+    border-radius: 1.5rem;
+    background: #fff;
+    box-shadow:
+      0 1.875rem 3.75rem -1.25rem rgb(1 2 5 / 0.25),
+      0 0 0 1px rgb(1 2 5 / 0.06);
+    animation: hv2-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .hv2-mega::before {
+    content: "";
+    position: absolute;
+    inset: -1.125rem 0 100%;
+  }
+  .hv2-mega-wide {
+    width: 46rem;
+  }
+  @keyframes hv2-pop {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+      scale: 0.97;
+    }
+  }
+  .hv2-mega-item {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.75rem;
+    border-radius: 1rem;
+    transition: background-color 0.2s;
+    animation: hv2-item 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms + 60ms);
+  }
+  .hv2-mega-item:hover,
+  .hv2-mega-item:focus-visible {
+    background-color: var(--hv2-muted);
+    outline: none;
+  }
+  @keyframes hv2-item {
+    from {
+      opacity: 0;
+      translate: 0 0.375rem;
+    }
+  }
+  .hv2-mega-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.875rem;
+    background-color: rgb(153 234 72 / 0.25);
+    transition:
+      background-color 0.25s,
+      scale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hv2-mega-item:is(:hover, :focus-visible) .hv2-mega-icon {
+    background-color: var(--hv2-lime);
+    scale: 1.06;
+  }
+  .hv2-mega-arrow {
+    opacity: 0;
+    translate: -0.5rem 0;
+    transition:
+      opacity 0.2s,
+      translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hv2-mega-item:is(:hover, :focus-visible) .hv2-mega-arrow {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* ---------- Barres animées du hero ---------- */
+  .hv2-bar {
+    transform-origin: bottom;
+    animation: hv2-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes hv2-rise {
+    from {
+      scale: 1 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hv2-mega,
+    .hv2-mega-item,
+    .hv2-bar {
+      animation: none;
+    }
+    .hv2-chevron,
+    .hv2-nav-trigger::after,
+    .hv2-mega-icon,
+    .hv2-mega-arrow {
+      transition: none;
+    }
+  }
+}
